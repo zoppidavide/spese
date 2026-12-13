@@ -263,6 +263,9 @@ dialog::backdrop{background:#000a}
 .pv td,.pv th{padding:7px 8px;border-top:1px solid var(--ln);text-align:start;white-space:nowrap}
 .pv th{color:var(--mu);font-weight:500;border:0}
 .pv td.n{text-align:end}
+.imsg{margin:0;background:var(--c2);border-radius:14px;padding:12px 14px;font-size:15px;color:#e5e5ea}
+.ibar{position:sticky;bottom:calc(-22px - var(--sb));display:grid;gap:10px;background:var(--c1);padding:8px 0 4px;z-index:2}
+.ibar:has(#iGo[hidden]):has(#iBack[hidden]){display:none}
 .slist{background:var(--c2);border-radius:18px;padding:2px 0}
 .slist .row+.row{border-color:var(--c3)}
 #toast{position:fixed;left:50%;bottom:calc(100px + var(--sb));transform:translateX(-50%);background:#f2f2f7;color:#111;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:70;max-width:calc(100% - 32px);font-size:15px;font-weight:500;box-shadow:0 8px 30px #0008}
@@ -306,8 +309,8 @@ dialog::backdrop{background:#000a}
   <div id="i1">
     <label class="drop" id="drop" for="iFile"><b>Scegli il file</b><br><span class="mu" style="font-size:14px">Export Satispay (.xlsx o .csv), oppure un CSV della banca</span></label>
     <input id="iFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-    <p class="mu" id="iLoad" style="margin:12px 0 0;font-size:14px"></p>
   </div>
+  <p class="imsg" id="iMsg" role="status" hidden></p>
   <div id="iSat" hidden style="display:grid;gap:14px">
     <div class="sumc"><span class="mu" style="font-size:14px">Estratto conto Satispay</span><b id="sTot"></b><ul id="sEx"></ul></div>
     <label class="chk"><input type="checkbox" id="sPers" checked> Includi i pagamenti a persone (cene divise, regali…)</label>
@@ -322,8 +325,8 @@ dialog::backdrop{background:#000a}
     <div class="seg" id="gSeg"><button type="button" data-v="neg">Spese negative</button><button type="button" data-v="pos">Spese positive</button></div>
     <div class="sumc"><b id="gSum"></b></div>
   </div>
+  <div class="ibar"><button class="btn" id="iGo" hidden>Importa</button><button type="button" class="btn2" id="iBack" hidden>Cambia file</button></div>
   <div class="scroll" id="iPvW" hidden><table class="pv" id="iPv"></table></div>
-  <button class="btn" id="iGo" hidden>Importa</button>
 </div></dialog>
 
 <dialog id="dOk"><div class="sg"><div class="grab"></div><h2 id="okT"></h2><p id="okP" class="mu" style="margin:0"></p><div class="act"><button type="button" class="btn2" data-close style="flex:1">Annulla</button><button class="btn" id="okGo" style="background:var(--bad);color:#fff"></button></div></div></dialog>

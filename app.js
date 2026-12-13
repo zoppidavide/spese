@@ -77,7 +77,7 @@ function stats(k){
   const items=months[k]||[],days=dim(k),tk=curM(),cur=k===tk,fut=k>tk,day=cur?+today().slice(8):fut?0:days;
   const B=budgetFor(k),total=sum(items);
   const prev=Object.keys(months).filter(x=>x<k&&months[x].length).sort().slice(-6);
-  const upTo=(x,d)=>months[x].reduce((s,i)=>+i.d.slice(8)<=d?s+i.a:s,0);
+  const upTo=(x,d)=>(months[x]||[]).reduce((s,i)=>+i.d.slice(8)<=d?s+i.a:s,0);
   const avg=prev.length?prev.reduce((s,x)=>s+sum(months[x]),0)/prev.length:null;
   const avgTo=prev.length?(cur?prev.reduce((s,x)=>s+upTo(x,day),0)/prev.length:avg):null;
   const totalTo=cur?upTo(k,day):total;
@@ -315,14 +315,20 @@ const pad2=pad;
 const serial2ymd=n=>{const d=new Date(Date.UTC(1899,11,30)+Math.floor(n)*864e5);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate())};
 const reDMY=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/,reYMD=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/;
 const ymd=(y,m,d)=>m>=1&&m<=12&&d>=1&&d<=new Date(y,m,0).getDate()?`${y}-${pad(m)}-${pad(d)}`:null;
+const MONW={gen:1,jan:1,feb:2,mar:3,apr:4,mag:5,may:5,giu:6,jun:6,lug:7,jul:7,ago:8,aug:8,set:9,sep:9,sept:9,ott:10,oct:10,nov:11,dic:12,dec:12};
 function pDate(v,ord){
   if(typeof v==='number')return v>20000&&v<80000?serial2ymd(v):null;
   if(v instanceof Date)return isNaN(v)?null:v.getFullYear()+'-'+pad(v.getMonth()+1)+'-'+pad(v.getDate());
-  const s=String(v||'').trim();let m;
+  const s=String(v||'').trim().replace(/^"|"$/g,'');let m;
   if(m=s.match(reYMD))return ymd(+m[1],+m[2],+m[3]);
   if(m=s.match(reDMY)){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;return ord==='mdy'?ymd(y,a,b):ymd(y,b,a)}
+  if(m=s.toLowerCase().match(/^(\d{1,2})\s+([a-zà-ù]{3,})\.?\s+(\d{4})/)){const mo=MONW[m[2].slice(0,3)];if(mo)return ymd(+m[3],mo,+m[1])}
+  if(m=s.toLowerCase().match(/^([a-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/)){const mo=MONW[m[1].slice(0,3)];if(mo)return ymd(+m[3],mo,+m[2])}
+  if(/^\d{5}([.,]\d+)?$/.test(s))return pDate(parseFloat(s.replace(',','.')));
   return null}
-function pAmt(v,dec){if(typeof v==='number')return isFinite(v)?v:null;let t=String(v||'').replace(/[^\d,.\-()]/g,'');if(!/\d/.test(t))return null;const neg=/-|\(/.test(t);t=t.replace(/[()\-]/g,'');
+const MINUS=/[\u2212\u2012\u2013\u2014\uFE63\uFF0D]/g;
+const decOf=vals=>{const c=vals.filter(v=>typeof v==='string').map(v=>v.replace(/[^\d,.]/g,''));return c.filter(v=>/,\d{1,2}$/.test(v)).length>c.filter(v=>/\.\d{1,2}$/.test(v)).length?',':'.'};
+function pAmt(v,dec){if(typeof v==='number')return isFinite(v)?v:null;let t=String(v||'').replace(MINUS,'-').replace(/[^\d,.\-()]/g,'');if(!/\d/.test(t))return null;const neg=/-|\(/.test(t);t=t.replace(/[()\-]/g,'');
   t=dec===','?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');const x=parseFloat(t);return isFinite(x)?(neg?-x:x):null}
 function parseCSV(text){
   text=text.replace(/^﻿/,'');
@@ -342,27 +348,28 @@ function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);
   return XLSXp=XLSXp||new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XLSXp=null;ko(new Error('xlsx'))};document.head.append(s)})}
 
 /* --- Satispay --- */
-const SAT_HDR=['date','name','description','amount','type','status'];
-const isSat=h=>{const l=h.map(x=>String(x).toLowerCase().trim());return SAT_HDR.every(k=>l.includes(k))&&l.some(x=>x.startsWith('id'))};
+const SYN={d:['date','data','data e ora','data operazione'],n:['name','nome','esercente','controparte'],de:['description','descrizione','causale'],a:['amount','importo'],t:['type','tipo','tipologia'],s:['status','stato'],mv:['meal vouchers','buoni pasto'],be:['benefits','benefit'],fb:['flexben','flex ben']};
+const hnorm=x=>String(x??'').replace(/^\uFEFF/,'').replace(/[\u0000"]/g,'').toLowerCase().trim();
+function satIdx(h){const l=h.map(hnorm),I={};for(const k in SYN)I[k]=l.findIndex(x=>SYN[k].includes(x));I.id=l.findIndex(x=>/^id\b/.test(x));return I}
+const isSat=h=>{const I=satIdx(h);return I.d>=0&&I.n>=0&&I.a>=0&&I.t>=0&&I.s>=0};
 const junkNote=s=>!s||/^(manual|recurring|round-up|instant|inviato con satispay)$/i.test(s)||/^@/.test(s)||/^[0-9a-f-]{16,}$/i.test(s)||/^[a-z0-9]{18,}$/i.test(s)||/^ATMRCT/i.test(s)||/^\d{6,}$/.test(s)||/^[A-Z0-9]{6,8}$/.test(s)||(!/\s/.test(s)&&(s.match(/\d/g)||[]).length>=4);
 function satRows(rows,inclPers){
-  const h=rows[0].map(x=>String(x).toLowerCase().trim()),ix=n=>h.indexOf(n),idI=h.findIndex(x=>x.startsWith('id'));
-  const I={d:ix('date'),n:ix('name'),de:ix('description'),a:ix('amount'),t:ix('type'),s:ix('status'),mv:ix('meal vouchers'),be:ix('benefits'),fb:ix('flexben')};
-  const av=rows.slice(1).map(r=>r[I.a]).filter(v=>typeof v==='string');
-  const dec=av.filter(v=>/,\d{1,2}$/.test(v.trim())).length>av.filter(v=>/\.\d{1,2}$/.test(v.trim())).length?',':'.';
+  const I=satIdx(rows[0]),idI=I.id;
+  const dec=decOf(rows.slice(1).map(r=>r[I.a]));
+  let ord='dmy';for(const r of rows.slice(1,300)){const m=String(r[I.d]??'').match(reDMY);if(m){if(+m[1]>12){ord='dmy';break}if(+m[2]>12){ord='mdy';break}}}
   const lm=learned(),seenX=new Set(),seenK=new Set();
   Object.values(months).forEach(a=>a.forEach(i=>{if(i.x)seenX.add(i.x);seenK.add(i.d+'|'+i.a.toFixed(2)+'|'+norm(i.t))}));
   const ex={inc:0,int:0,canc:0,pers:0,dup:0,bad:0},ok=[];let persN=0;
   rows.slice(1).forEach((r,j)=>{
-    const type=String(r[I.t]||''),st=String(r[I.s]||''),a0=pAmt(r[I.a],dec),d=pDate(r[I.d]);
+    const type=String(r[I.t]||''),st=String(r[I.s]||''),a0=pAmt(r[I.a],dec),d=pDate(r[I.d],ord);
     if(!d||a0==null){ex.bad++;return}
-    if(/cancel|annull|❌/i.test(st)){ex.canc++;return}
-    const refund=/refund|rimbors/i.test(type);
+    if(/cancel|annull|rifiut|fallit|failed|declin|❌/i.test(st)){ex.canc++;return}
+    const refund=/refund|rimbors|storno/i.test(type);
     if(!refund&&a0>=0){ex.inc++;return}
-    if(/savings|investment|adjustment|pension|conversion to benefits|to bank|from bank|points|cashback/i.test(type)){ex.int++;return}
-    const pers=/to person|outbound|gift sent/i.test(type);
-    if(pers)persN++;
-    if(/to person|outbound/i.test(type)&&!inclPers){ex.pers++;return}
+    if(/savings|salvadanai|money ?box|investment|investiment|adjustment|rettific|aggiust|pension|previdenz|conversion|conversione|to bank|from bank|verso (la |il )?banca|dalla banca|alla banca|points|punti|cashback/i.test(type)){ex.int++;return}
+    const toPers=/to person|a (una )?persona|verso (una )?persona|outbound|bonifico in uscita/i.test(type);
+    if(toPers||/gift sent|regalo inviato/i.test(type))persN++;
+    if(toPers&&!inclPers){ex.pers++;return}
     const x=String(r[idI]||'').trim();
     let name=String(r[I.n]||'').trim(),note=String(r[I.de]||'').trim();
     if(junkNote(note))note='';
@@ -372,9 +379,9 @@ function satRows(rows,inclPers){
     if((x&&seenX.has(x))||(!x&&seenK.has(key))){ex.dup++;return}
     if(x)seenX.add(x);seenK.add(key);
     let c;
-    if(/to person|outbound/i.test(type))c=rule(note)||(lm[norm(name)])||'Persone';
-    else if(/gift sent/i.test(type))c='Regali';
-    else if(/pagopa|payment slip|mobile top/i.test(type))c='Bollette';
+    if(toPers)c=rule(note)||(lm[norm(name)])||'Persone';
+    else if(/gift sent|regalo inviato/i.test(type))c='Regali';
+    else if(/pagopa|payment slip|bollettino|mobile top|ricarica/i.test(type))c='Bollette';
     else if(/commission/i.test(type))c='Abbonamenti';
     else c=guess(name,lm,note);
     const bp=[I.mv,I.be,I.fb].reduce((t,k)=>{const v=k>=0?pAmt(r[k],dec):null;return t+(v?Math.abs(v):0)},0);
@@ -401,7 +408,7 @@ function analyse(rowsAll){
 function genRows(G){
   const dI=+$('#mD').value,aI=+$('#mA').value,tI=+$('#mT').value,cI=+$('#mC').value,data=G.data;
   const vals=data.map(r=>r[aI]??'');
-  const dec=vals.filter(v=>/,\d{1,2}\s*€?$/.test(v)).length>=vals.filter(v=>/\.\d{1,2}\s*€?$/.test(v)).length?',':'.';
+  const dec=decOf(vals);
   let ord='dmy';for(const s of data.map(r=>r[dI])){const m=String(s).match(reDMY);if(m){if(+m[1]>12){ord='dmy';break}if(+m[2]>12){ord='mdy';break}}}
   const amts=vals.map(v=>pAmt(v,dec));
   if(!G.sign){const nz=amts.filter(v=>v);G.sign=nz.filter(v=>v<0).length>nz.length*.3?'neg':'pos'}
@@ -418,31 +425,40 @@ function genRows(G){
 
 /* --- interfaccia import --- */
 let IMP=null;
-function openImp(){IMP=null;['#iSat','#iGen','#iPvW','#iGo'].forEach(s=>$(s).hidden=true);$('#i1').hidden=false;$('#iLoad').textContent='';$('#iFile').value='';open('#dImp')}
+function resetImp(){IMP=null;['#iSat','#iGen','#iPvW','#iGo','#iBack'].forEach(s=>$(s).hidden=true);$('#i1').hidden=false;iMsg('');$('#iFile').value=''}
+function openImp(){resetImp();open('#dImp')}
 $('#sImpB').onclick=openImp;
+function decodeBuf(u8){
+  let enc='utf-8',off=0;
+  if(u8[0]===0xFF&&u8[1]===0xFE){enc='utf-16le';off=2}else if(u8[0]===0xFE&&u8[1]===0xFF){enc='utf-16be';off=2}
+  else{const n=Math.min(u8.length,400);let z0=0,z1=0;for(let i=0;i<n;i++)if(!u8[i])(i%2?z1++:z0++);if(z1>n/5)enc='utf-16le';else if(z0>n/5)enc='utf-16be'}
+  let t;
+  try{t=new TextDecoder(enc,{fatal:enc==='utf-8'}).decode(u8.subarray(off))}catch(e){t=new TextDecoder('windows-1252').decode(u8)}
+  return t.replace(/^\uFEFF/,'').replace(/\u0000/g,'');
+}
 async function readFile(file){
   if(/\.(xlsx|xls)$/i.test(file.name)){
-    $('#iLoad').textContent='Leggo il file…';
     const X=await loadXLSX();const wb=X.read(await file.arrayBuffer(),{type:'array'});
     const sh=wb.Sheets['Transactions']||wb.Sheets[wb.SheetNames[0]];
     return X.utils.sheet_to_json(sh,{header:1,raw:true,defval:''}).filter(r=>r.some(c=>c!==''&&c!=null));
   }
-  let txt=await file.text();
-  if(txt.includes(String.fromCharCode(65533))){txt=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.readAsText(file,'windows-1252')})}
-  return parseCSV(txt);
+  return parseCSV(decodeBuf(new Uint8Array(await file.arrayBuffer())));
 }
+const iMsg=t=>{$('#iMsg').textContent=t||'';$('#iMsg').hidden=!t};
 async function loadFile(file){
   if(!file)return;
+  iMsg('Leggo «'+file.name+'»…');
   try{
     const rows=await readFile(file);
-    if(rows.length<2){$('#iLoad').textContent='Il file sembra vuoto.';return}
-    $('#i1').hidden=true;$('#iLoad').textContent='';
-    const hi=rows.findIndex(r=>isSat(r));
+    if(rows.length<2){iMsg('Il file «'+file.name+'» sembra vuoto o non è un CSV/Excel.');return}
+    $('#i1').hidden=true;$('#iBack').hidden=false;iMsg('');
+    const hi=rows.slice(0,40).findIndex(r=>isSat(r));
     if(hi>=0){IMP={kind:'sat',rows:rows.slice(hi)};$('#iSat').hidden=false;satPreview()}
     else{const G=analyse(rows);G.sign=null;IMP={kind:'gen',G};
       const o=(sel,v,none)=>{sel.innerHTML=(none?'<option value="-1">— Automatica</option>':'')+G.H.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');sel.value=String(v)};
       o($('#mD'),G.dI);o($('#mA'),G.aI);o($('#mT'),G.tI);o($('#mC'),G.cI,true);$('#iGen').hidden=false;genPreview()}
-  }catch(e){console.error(e);$('#iLoad').textContent=e.message==='xlsx'?'Non riesco a caricare il lettore Excel: serve la connessione la prima volta.':'Non riesco a leggere questo file.'}
+    if(!IMP.ok?.length)iMsg(`Ho letto ${rows.length-1} righe ma non ho riconosciuto nessuna spesa nuova. Colonne trovate: ${(rows[hi>=0?hi:0]||[]).slice(0,8).map(x=>String(x).trim()).filter(Boolean).join(', ')}.`+(hi>=0?'':' Controlla le colonne qui sopra.'));
+  }catch(e){console.error(e);$('#i1').hidden=false;$('#iBack').hidden=true;iMsg(e.message==='xlsx'?'Non riesco a caricare il lettore Excel: serve la connessione la prima volta.':'Non riesco a leggere questo file ('+(e.message||e)+').')}
 }
 function preview(ok){
   const ms=new Set(ok.map(i=>i.d.slice(0,7)));
@@ -466,13 +482,15 @@ function satPreview(){
 function genPreview(){const r=genRows(IMP.G);IMP.ok=r.ok;preview(r.ok);
   $$('#gSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===IMP.G.sign));
   $('#gSum').textContent=r.ok.length?`${r.ok.length} spese · ${f0(sum(r.ok))}`+(r.dup?` · ${r.dup} già presenti`:'')+(r.skip?` · ${r.skip} righe saltate`:''):'Nessuna spesa riconosciuta: controlla colonne e segno.'}
-$('#sPers').onchange=satPreview;
-['#mD','#mA','#mT','#mC'].forEach(s=>$(s).onchange=genPreview);
-$('#gSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&IMP?.G){IMP.G.sign=b.dataset.v;genPreview()}};
+$('#iBack').onclick=resetImp;
+const safe=fn=>()=>{try{fn();if(IMP&&!IMP.ok?.length)iMsg('Nessuna spesa riconosciuta con queste impostazioni.');else iMsg('')}catch(e){console.error(e);iMsg('Errore nel leggere le righe ('+(e.message||e)+').')}};
+$('#sPers').onchange=safe(satPreview);
+['#mD','#mA','#mT','#mC'].forEach(s=>$(s).onchange=safe(genPreview));
+$('#gSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&IMP?.G){IMP.G.sign=b.dataset.v;safe(genPreview)()}};
 $('#iFile').onchange=e=>loadFile(e.target.files[0]);
 const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('ov')};dz.ondragleave=()=>dz.classList.remove('ov');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('ov');loadFile(e.dataTransfer.files[0])};
-$('#iGo').onclick=()=>{const ok=IMP?.ok;if(!ok?.length)return;addItems(ok);$('#dImp').close();
+$('#iGo').onclick=()=>{const ok=IMP?.ok;if(!ok?.length)return;$('#iGo').disabled=true;addItems(ok);$('#iGo').disabled=false;$('#dImp').close();
   if(!months[view]?.length){const last=ok.map(i=>i.d).sort().pop().slice(0,7);if(last<=curM())view=last}render();setTab('tracker');
   const ids=new Set(ok.map(i=>i.id));
   toast(`${ok.length} spese importate`,'Annulla',()=>{const ks=new Set();for(const k in months){const n=months[k].length;months[k]=months[k].filter(i=>!ids.has(i.id));if(months[k].length!==n)ks.add(k)}ks.forEach(saveMonth);render()})};
