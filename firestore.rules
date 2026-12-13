@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Ogni utente legge e scrive solo i propri dati: users/{uid}/months/* e users/{uid}/meta/settings.
+    // Per blindarlo solo su di te, sostituisci la condizione con:
+    //   request.auth != null && request.auth.uid == uid && request.auth.uid == "IL_TUO_UID"
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Tutto il resto è chiuso.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

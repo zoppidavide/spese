@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d5dbe0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16191c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Spese">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Spese mensili</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--pn:light-dark(#fff,#1f2428);--ink:light-dark(#0b0d0f,#f2f4f6);--mu:light-dark(#545d66,#9ba4ad);--ln:light-dark(#c3cad0,#30363c);--sf:light-dark(#e9edf0,#2a3035);--ro:#0b0d0f;--red:light-dark(#d81f14,#ff4b3e);--hd:"Inter Tight",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--hd);font-weight:600;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:10px;padding:0 16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-right,0px)) 0 max(16px,4vw,env(safe-area-inset-left,0px))}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.pn{background:var(--pn);border-radius:16px;padding:clamp(16px,2.4vw,28px)}
+.mu{color:var(--mu)}.red{color:var(--red)}
+.btn{background:var(--ink);color:var(--pn);font-weight:600}.btn2{border:1.5px solid var(--ln);font-weight:500}
+input,select{min-height:44px;font-size:16px;border:1.5px solid var(--ln);border-radius:10px;padding:8px 12px;background:var(--pn);width:100%}
+label{display:block;font-size:14px;color:var(--mu);margin:0 0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top,0px)) 16px max(24px,env(safe-area-inset-bottom,0px));overflow:auto}
+.lk .lnk{color:var(--mu);font-size:15px;text-decoration:underline;width:100%}
+#lock[hidden]{display:none}
+.lk{width:min(360px,100%);text-align:center}
+.lk h1{font-size:clamp(32px,7vw,44px);margin-bottom:8px}
+.lk p{margin:0 0 20px}
+.dots{display:flex;gap:14px;justify-content:center;margin:8px 0 24px;min-height:18px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.on{background:var(--ink)}
+.dots.err i{border-color:var(--red);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pad button{height:64px;font:600 24px var(--hd);background:var(--pn);border-radius:16px}
+.pad button.k2{font:500 15px Inter,sans-serif;background:none}
+.lkmsg{min-height:24px;margin-top:16px;font-size:15px}
+.lkf{display:grid;gap:12px;text-align:start}
+</style>
+<div id="lock">
+  <div class="lk">
+    <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="24" width="40" height="28" rx="7" fill="var(--ink)"/><path d="M17 24v-6a11 11 0 0 1 22 0v6" fill="none" stroke="var(--ink)" stroke-width="5"/><circle cx="28" cy="37" r="4" fill="var(--bg)"/><rect x="26" y="38" width="4" height="7" rx="2" fill="var(--bg)"/></svg>
+    <h1 id="lkT">Spese</h1>
+    <p id="lkS" class="mu">Caricamento…</p>
+    <div id="lkPin" hidden>
+      <div class="dots" id="dots"></div>
+      <div class="pad" id="pad"></div>
+      <button id="lkNext" class="btn" style="width:100%;margin-top:16px" hidden>Continua</button>
+    </div>
+    <form id="lkLog" class="lkf" hidden>
+      <div><label for="lgMail">Email</label><input id="lgMail" type="email" autocomplete="username" required></div>
+      <div><label for="lgPw">Password</label><input id="lgPw" type="password" autocomplete="current-password" required></div>
+      <button class="btn">Accedi</button>
+      <button type="button" class="lnk" id="lgReset">Password dimenticata?</button>
+    </form>
+    <button id="lkFaceGo" class="btn" style="width:100%;margin-bottom:16px" hidden>Sblocca con Face ID</button>
+    <form id="lkBud" class="lkf" hidden>
+      <div><label for="budIn">Budget mensile (€)</label><input id="budIn" inputmode="decimal" placeholder="es. 1500" required></div>
+      <button type="button" id="lkFace" class="btn2">Attiva anche Face ID</button>
+      <button class="btn">Inizia</button>
+    </form>
+    <div class="lkmsg" id="lkM" role="status"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+
+<style>
+.top{display:flex;align-items:center;gap:8px;padding-block:16px;flex-wrap:wrap}
+.top h1{font-size:22px;margin-inline-end:auto}
+.mnav{display:flex;align-items:center;gap:2px;background:var(--pn);border-radius:12px;padding:2px}
+.mnav b{font:600 16px var(--hd);min-width:9.5em;text-align:center;text-transform:capitalize}
+.mnav button{padding:0 12px}
+.ic{padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.ic svg{width:20px;height:20px}
+</style>
+<header class="wrap top">
+  <h1>Spese</h1>
+  <div class="mnav"><button id="prevM" aria-label="Mese precedente">‹</button><b id="mLbl"></b><button id="nextM" aria-label="Mese successivo">›</button></div>
+  <button class="ic" id="setB" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="ic" id="lockB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Blocca</button>
+</header>
+
+<style>
+.hero{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.hero{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}}
+.ro{background:var(--ro);color:#fff;border-radius:16px;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:14px}
+.ro .k{font-size:15px;color:#aab3bb}
+.big{font:600 clamp(52px,9vw,92px)/.95 var(--hd);letter-spacing:-.02em}
+.ro .of{font-size:17px;color:#cfd5da}
+.st h2{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
+.st p{margin:0;color:#dfe4e8;max-width:60ch}
+.st.bad h2,.st.warn h2{color:#ff5a4d}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.cta .a{background:#fff;color:#0b0d0f;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.cta .b{border:1.5px solid #59636c;color:#fff;font-weight:500}
+.strips{display:grid;gap:12px}
+.sp{background:var(--pn);border-radius:16px;padding:16px 20px}
+.sp .h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.sp .h span:first-child{font-weight:600}
+.sp .v{font:600 18px var(--hd)}
+.tr{position:relative;height:12px;background:var(--sf);border-radius:6px}
+.tr .f{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:6px}
+.tr .f.over{background:var(--red)}
+.tr .m{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--red);border-radius:2px}
+.tr .m.g{background:var(--mu)}
+.sp .n{font-size:14px;color:var(--mu);margin-top:8px}
+</style>
+<section class="wrap hero" id="hero">
+  <div class="ro" id="readout">
+    <div class="k" id="roK"></div>
+    <div><div class="big" id="roBig">—</div><div class="of" id="roOf"></div></div>
+    <div class="st" id="roSt"><h2></h2><p></p></div>
+    <div class="cta"><button class="a" id="addB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Aggiungi spesa</button><button class="b" id="csvB">Carica CSV</button></div>
+  </div>
+  <div class="strips" id="strips"></div>
+</section>
+
+<style>
+.sec{margin-top:16px}
+.sec h2{font-size:clamp(22px,2.6vw,28px)}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cw{position:relative}
+#chart{display:block;width:100%;touch-action:pan-y}
+#chart text{font:13px Inter,sans-serif;fill:var(--mu)}
+#chart .lb{font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--pn);font-size:14px;padding:8px 12px;border-radius:10px;white-space:nowrap;transform:translate(-50%,-100%);top:0}
+.tip[hidden]{display:none}
+.empty{text-align:center;padding:48px 16px}
+.empty h3{font-size:26px;margin-bottom:8px}
+</style>
+<section class="wrap sec">
+  <div class="pn">
+    <div class="sh"><h2 id="chT">Andamento del mese</h2><span class="mu" id="chS"></span></div>
+    <div class="cw" id="cw"><svg id="chart" role="img" aria-label="Spesa cumulata del mese a confronto con budget e media"></svg><div class="tip" id="tip" hidden></div></div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,6fr) minmax(0,4fr)}}
+.cats{display:grid;gap:4px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 10px;margin:0 -10px;border-radius:10px;text-align:start;min-height:0;width:calc(100% + 20px)}
+.cr:hover,.cr.sel{background:var(--sf)}
+.cr .nm{font-weight:600}
+.cr .am{font:600 16px var(--hd);text-align:end}
+.cr .tr{grid-column:1/-1;height:8px;margin-top:4px}
+.cr .dl{grid-column:1/-1;font-size:14px;color:var(--mu)}
+.ins{display:grid;gap:12px}
+.in{border-top:1.5px solid var(--ln);padding-top:12px}
+.in:first-child{border:0;padding:0}
+.in b{display:block;font:600 18px/1.25 var(--hd);margin-bottom:2px}
+.in p{margin:0;color:var(--mu);font-size:15px}
+</style>
+<section class="wrap sec two">
+  <div class="pn"><div class="sh"><h2>Categorie</h2><span class="mu" id="catS"></span></div><div class="cats" id="cats"></div></div>
+  <div class="pn"><div class="sh"><h2>Cosa noto</h2></div><div class="ins" id="ins"></div></div>
+</section>
+
+<style>
+.lh{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lh h2{margin-inline-end:auto}
+.lh input{width:min(260px,100%)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--sf);border-radius:20px;padding:0 6px 0 14px;min-height:36px;font-size:15px}
+.chip button{min-height:32px;padding:0 8px}
+.rows{display:grid}
+.rw{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:start;padding:10px 8px;margin:0 -8px;border-radius:10px;border-top:1px solid var(--ln);width:calc(100% + 16px)}
+.rw:first-child{border-top:0}
+.rw:hover{background:var(--sf)}
+.rw .dt{color:var(--mu);font-size:14px}
+.rw .ds{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rw .ds small{display:block;color:var(--mu);font-size:13px}
+.rw .am{font:600 16px var(--hd)}
+.more{margin-top:8px;width:100%}
+</style>
+<section class="wrap sec" style="padding-bottom:48px">
+  <div class="pn">
+    <div class="lh"><h2>Movimenti</h2><span id="fChip"></span><input id="q" type="search" placeholder="Cerca" aria-label="Cerca tra i movimenti"><button class="btn" id="addB2">Aggiungi</button></div>
+    <div class="rows" id="rows"></div>
+    <button class="btn2 more" id="moreB" hidden>Mostra tutti</button>
+  </div>
+</section>
+</div>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;background:var(--pn);color:var(--ink);width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:#0b0d0fb3}
+.dg{padding:clamp(18px,3vw,28px);display:grid;gap:14px}
+.dg h2{font-size:26px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.amt{font:600 32px var(--hd);min-height:60px}
+.act{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding-top:4px}
+.act .del{margin-inline-end:auto;color:var(--red)}
+.ccs{display:flex;flex-wrap:wrap;gap:6px}
+.ccs button{min-height:38px;border:1.5px solid var(--ln);border-radius:20px;padding:0 12px;font-size:15px}
+.ccs button.on{background:var(--ink);color:var(--pn);border-color:var(--ink)}
+.drop{border:2px dashed var(--ln);border-radius:14px;padding:28px 16px;text-align:center;display:block;color:var(--ink);font-size:16px;cursor:pointer}
+.drop.ov{border-color:var(--ink);background:var(--sf)}
+.scroll{overflow-x:auto}
+.pv{border-collapse:collapse;width:100%;font-size:14px}
+.pv td,.pv th{padding:6px 8px;border-top:1px solid var(--ln);text-align:start;white-space:nowrap}
+.pv th{color:var(--mu);font-weight:500;border:0}
+.pv td.n{text-align:end}
+.sum{font:600 18px/1.3 var(--hd)}
+.opt{display:flex;gap:8px;flex-wrap:wrap}
+.opt label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;border:1.5px solid var(--ln);border-radius:10px;padding:8px 12px;margin:0;cursor:pointer}
+.opt input{width:auto;min-height:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--pn);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;z-index:60;max-width:calc(100% - 24px);font-size:15px}
+#toast[hidden]{display:none}
+#toast button{color:var(--pn);font-weight:600;text-decoration:underline}
+</style>
+
+<dialog id="dAdd"><form class="dg" id="fAdd">
+  <h2 id="aT">Nuova spesa</h2>
+  <div><label for="aAmt">Importo (€)</label><input id="aAmt" class="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" required></div>
+  <div><label for="aDesc">Descrizione</label><input id="aDesc" placeholder="es. Esselunga, cena con amici" autocomplete="off"></div>
+  <div><label>Categoria</label><div class="ccs" id="aCats"></div></div>
+  <div class="g2"><div><label for="aDate">Data</label><input id="aDate" type="date" required></div><div><label for="aNew">Altra categoria</label><input id="aNew" placeholder="Nuova…" autocomplete="off"></div></div>
+  <div class="act"><button type="button" class="del" id="aDel" hidden>Elimina</button><button type="button" class="btn2" data-close>Annulla</button><button class="btn" id="aSave">Salva</button></div>
+</form></dialog>
+
+<dialog id="dCsv"><div class="dg">
+  <h2>Carica un CSV</h2>
+  <div id="c1">
+    <label class="drop" id="drop" for="cFile"><b>Scegli il file</b> o trascinalo qui<br><span class="mu" style="font-size:14px">L'estratto conto della banca o un tuo foglio, in formato .csv</span></label>
+    <input id="cFile" type="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+  </div>
+  <div id="c2" hidden class="lkf">
+    <div class="g2">
+      <div><label for="mD">Colonna data</label><select id="mD"></select></div>
+      <div><label for="mA">Colonna importo</label><select id="mA"></select></div>
+      <div><label for="mT">Colonna descrizione</label><select id="mT"></select></div>
+      <div><label for="mC">Colonna categoria</label><select id="mC"></select></div>
+    </div>
+    <div class="opt" role="radiogroup" aria-label="Come sono scritte le spese">
+      <label><input type="radio" name="sg" value="neg"> Spese negative, entrate ignorate</label>
+      <label><input type="radio" name="sg" value="pos"> Spese positive</label>
+    </div>
+    <div class="sum" id="cSum"></div>
+    <div class="scroll"><table class="pv" id="cPv"></table></div>
+  </div>
+  <div class="act"><button type="button" class="btn2" data-close>Annulla</button><button class="btn" id="cGo" hidden>Importa</button></div>
+</div></dialog>
+
+<dialog id="dSet"><form class="dg" id="fSet">
+  <h2>Impostazioni</h2>
+  <div><label for="sBud">Budget mensile (€)</label><input id="sBud" inputmode="decimal"></div>
+  <div><label for="sLock">Blocco automatico</label><select id="sLock"><option value="1">Dopo 1 minuto in background</option><option value="5">Dopo 5 minuti</option><option value="15">Dopo 15 minuti</option><option value="0">Solo quando premo Blocca</option></select></div>
+  <div class="opt"><button type="button" class="btn2" id="sFace">Attiva Face ID</button><button type="button" class="btn2" id="sPin">Cambia PIN</button><button type="button" class="btn2" id="sExp">Esporta CSV</button><button type="button" class="btn2" id="sOut">Esci</button></div>
+  <p class="mu" id="sMsg" style="margin:0;font-size:14px"></p>
+  <div class="act"><button type="button" class="del" id="sWipe">Elimina tutte le spese</button><button type="button" class="btn2" data-close>Chiudi</button><button class="btn">Salva</button></div>
+</form></dialog>
+
+<dialog id="dOk"><div class="dg"><h2 id="okT"></h2><p id="okP" class="mu" style="margin:0"></p><div class="act"><button type="button" class="btn2" data-close>Annulla</button><button class="btn" id="okGo" style="background:var(--red);color:#fff"></button></div></div></dialog>
+
+<div id="toast" hidden role="status"><span id="tMsg"></span><button id="tAct" hidden></button></div>
+<script type="module" src="app.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
