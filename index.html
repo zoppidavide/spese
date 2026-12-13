@@ -3,67 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#d5dbe0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16191c" media="(prefers-color-scheme: dark)">
+<title>Spese</title>
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Spese">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<title>Spese mensili</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--pn:light-dark(#fff,#1f2428);--ink:light-dark(#0b0d0f,#f2f4f6);--mu:light-dark(#545d66,#9ba4ad);--ln:light-dark(#c3cad0,#30363c);--sf:light-dark(#e9edf0,#2a3035);--ro:#0b0d0f;--red:light-dark(#d81f14,#ff4b3e);--hd:"Inter Tight",Inter,system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#000;--c1:#1c1c1e;--c2:#2c2c2e;--c3:#3a3a3c;--ink:#fff;--mu:#8e8e93;--ln:#38383a;--lime:#e6f48f;--lime2:#d4ea5c;--ok:#7ee08a;--warn:#f5c451;--bad:#ff6b5e;--r:22px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:var(--hd);font-weight:600;line-height:1.05;margin:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.05}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:10px;padding:0 16px}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-right,0px)) 0 max(16px,4vw,env(safe-area-inset-left,0px))}
-body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.pn{background:var(--pn);border-radius:16px;padding:clamp(16px,2.4vw,28px)}
-.mu{color:var(--mu)}.red{color:var(--red)}
-.btn{background:var(--ink);color:var(--pn);font-weight:600}.btn2{border:1.5px solid var(--ln);font-weight:500}
-input,select{min-height:44px;font-size:16px;border:1.5px solid var(--ln);border-radius:10px;padding:8px 12px;background:var(--pn);width:100%}
-label{display:block;font-size:14px;color:var(--mu);margin:0 0 4px}
+button{cursor:pointer;border:0;background:none;padding:0;min-height:44px}
+input,select{width:100%;min-height:48px;font-size:17px;background:var(--c2);border:1.5px solid transparent;border-radius:14px;padding:10px 14px;outline:none}
+input:focus,select:focus{border-color:var(--lime)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mu);margin:0 0 6px}
+.num{font-variant-numeric:tabular-nums}
+.mu{color:var(--mu)}
+.btn{background:var(--lime);color:#111;font-weight:600;border-radius:16px;padding:0 20px;min-height:52px;font-size:17px}
+.btn:disabled{opacity:.4}
+.btn2{background:var(--c2);font-weight:600;border-radius:16px;padding:0 18px;min-height:48px}
+.card{background:var(--c1);border-radius:var(--r);padding:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top,0px)) 16px max(24px,env(safe-area-inset-bottom,0px));overflow:auto}
-.lk .lnk{color:var(--mu);font-size:15px;text-decoration:underline;width:100%}
-#lock[hidden]{display:none}
-.lk{width:min(360px,100%);text-align:center}
-.lk h1{font-size:clamp(32px,7vw,44px);margin-bottom:8px}
-.lk p{margin:0 0 20px}
-.dots{display:flex;gap:14px;justify-content:center;margin:8px 0 24px;min-height:18px}
-.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
-.dots i.on{background:var(--ink)}
-.dots.err i{border-color:var(--red);animation:sh .3s}
-@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.pad button{height:64px;font:600 24px var(--hd);background:var(--pn);border-radius:16px}
-.pad button.k2{font:500 15px Inter,sans-serif;background:none}
-.lkmsg{min-height:24px;margin-top:16px;font-size:15px}
-.lkf{display:grid;gap:12px;text-align:start}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb));overflow:auto}
+.lk{width:min(340px,100%);text-align:center}
+.lk h1{font-size:34px;margin:14px 0 8px}
+.lk p{margin:0 0 22px;color:var(--mu)}
+.lkico{width:64px;height:64px;border-radius:20px;background:var(--c1);display:grid;place-items:center;margin:0 auto}
+.dots{display:flex;gap:16px;justify-content:center;margin:6px 0 30px;min-height:16px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--c3)}
+.dots i.on{background:var(--lime)}
+.dots.err i{background:var(--bad);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:18px 26px;justify-content:center}
+.pad button{width:72px;height:72px;border-radius:50%;background:var(--c1);font-size:28px;font-weight:500}
+.pad button:active{background:var(--c3)}
+.pad button.k2{background:none;font-size:15px;color:var(--mu)}
+.lkmsg{min-height:24px;margin-top:18px;font-size:15px;color:var(--mu)}
+.lkf{display:grid;gap:14px;text-align:start}
+.lnk{color:var(--mu);font-size:15px;text-decoration:underline}
 </style>
 <div id="lock">
   <div class="lk">
-    <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="24" width="40" height="28" rx="7" fill="var(--ink)"/><path d="M17 24v-6a11 11 0 0 1 22 0v6" fill="none" stroke="var(--ink)" stroke-width="5"/><circle cx="28" cy="37" r="4" fill="var(--bg)"/><rect x="26" y="38" width="4" height="7" rx="2" fill="var(--bg)"/></svg>
+    <div class="lkico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e6f48f" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
     <h1 id="lkT">Spese</h1>
-    <p id="lkS" class="mu">Caricamento…</p>
+    <p id="lkS">Caricamento…</p>
+    <button id="lkFaceGo" class="btn" style="width:100%;margin-bottom:22px" hidden>Sblocca con Face ID</button>
     <div id="lkPin" hidden>
       <div class="dots" id="dots"></div>
       <div class="pad" id="pad"></div>
-      <button id="lkNext" class="btn" style="width:100%;margin-top:16px" hidden>Continua</button>
+      <button id="lkNext" class="btn" style="width:100%;margin-top:22px" hidden>Continua</button>
     </div>
     <form id="lkLog" class="lkf" hidden>
       <div><label for="lgMail">Email</label><input id="lgMail" type="email" autocomplete="username" required></div>
@@ -71,9 +71,8 @@ label{display:block;font-size:14px;color:var(--mu);margin:0 0 4px}
       <button class="btn">Accedi</button>
       <button type="button" class="lnk" id="lgReset">Password dimenticata?</button>
     </form>
-    <button id="lkFaceGo" class="btn" style="width:100%;margin-bottom:16px" hidden>Sblocca con Face ID</button>
     <form id="lkBud" class="lkf" hidden>
-      <div><label for="budIn">Budget mensile (€)</label><input id="budIn" inputmode="decimal" placeholder="es. 1500" required></div>
+      <div><label for="budIn">Budget mensile (€)</label><input id="budIn" inputmode="decimal" placeholder="es. 1000" required></div>
       <button type="button" id="lkFace" class="btn2">Attiva anche Face ID</button>
       <button class="btn">Inizia</button>
     </form>
@@ -82,196 +81,255 @@ label{display:block;font-size:14px;color:var(--mu);margin:0 0 4px}
 </div>
 
 <div id="app" hidden>
-
 <style>
-.top{display:flex;align-items:center;gap:8px;padding-block:16px;flex-wrap:wrap}
-.top h1{font-size:22px;margin-inline-end:auto}
-.mnav{display:flex;align-items:center;gap:2px;background:var(--pn);border-radius:12px;padding:2px}
-.mnav b{font:600 16px var(--hd);min-width:9.5em;text-align:center;text-transform:capitalize}
-.mnav button{padding:0 12px}
-.ic{padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:15px}
-.ic svg{width:20px;height:20px}
+main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120px + var(--sb))}
+.th{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 4px}
+.th h1{font-size:36px}
+.sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:16px;font-weight:600}
+.th .lime{padding-top:10px}
+.chip{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}.chip.info{color:var(--mu)}
+.mnav{display:inline-flex;align-items:center;gap:0}
+.mnav button{min-height:36px;padding:0 6px;color:var(--mu);font-size:20px}
+.mnav b{font-weight:600}
+.lime{color:var(--lime);font-weight:600;font-size:16px;min-height:36px;padding-top:6px;white-space:nowrap}
+.sh{font-size:21px;margin:26px 2px 12px;display:flex;justify-content:space-between;align-items:baseline}
+.sh button{font-size:16px;color:var(--lime);font-weight:600;min-height:32px;letter-spacing:0}
 </style>
-<header class="wrap top">
-  <h1>Spese</h1>
-  <div class="mnav"><button id="prevM" aria-label="Mese precedente">‹</button><b id="mLbl"></b><button id="nextM" aria-label="Mese successivo">›</button></div>
-  <button class="ic" id="setB" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <button class="ic" id="lockB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Blocca</button>
-</header>
+<main>
 
+<section id="tab-tracker">
 <style>
-.hero{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.hero{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}}
-.ro{background:var(--ro);color:#fff;border-radius:16px;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:14px}
-.ro .k{font-size:15px;color:#aab3bb}
-.big{font:600 clamp(52px,9vw,92px)/.95 var(--hd);letter-spacing:-.02em}
-.ro .of{font-size:17px;color:#cfd5da}
-.st h2{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
-.st p{margin:0;color:#dfe4e8;max-width:60ch}
-.st.bad h2,.st.warn h2{color:#ff5a4d}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
-.cta .a{background:#fff;color:#0b0d0f;font-weight:600;display:inline-flex;align-items:center;gap:8px}
-.cta .b{border:1.5px solid #59636c;color:#fff;font-weight:500}
-.strips{display:grid;gap:12px}
-.sp{background:var(--pn);border-radius:16px;padding:16px 20px}
-.sp .h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.sp .h span:first-child{font-weight:600}
-.sp .v{font:600 18px var(--hd)}
-.tr{position:relative;height:12px;background:var(--sf);border-radius:6px}
-.tr .f{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:6px}
-.tr .f.over{background:var(--red)}
-.tr .m{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--red);border-radius:2px}
-.tr .m.g{background:var(--mu)}
-.sp .n{font-size:14px;color:var(--mu);margin-top:8px}
+.gw{position:relative;max-width:380px;margin:18px auto 0}
+#gauge{display:block;width:100%;height:auto}
+.gin{position:absolute;left:0;right:0;bottom:4%;text-align:center}
+.gin .l{font-size:16px;color:#d1d1d6;font-weight:500}
+.gin .v{font-size:clamp(44px,13vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.gin .v small{font-size:.62em;color:var(--mu);font-weight:600;margin-right:2px}
+.pill{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--c1);border-radius:20px;padding:12px 18px;margin:14px auto 0;max-width:380px;text-align:center}
+.pill b{display:block;font-size:17px}
+.pill span{display:block;font-size:14px;color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:start}
+.stats div{padding:0 12px;border-left:1px solid var(--ln)}
+.stats div:first-child{padding-left:0;border:0}
+.stats span{display:block;font-size:14px;color:var(--mu)}
+.stats b{display:block;font-size:20px;font-weight:700;margin-top:2px;white-space:nowrap}
+.up{color:var(--bad)}.dn{color:var(--ok)}
+#bars{display:block;width:100%;margin-top:14px}
+#bars text{font-size:12px;fill:var(--mu)}
+.cnote{font-size:14px;color:var(--mu);margin:8px 0 0}
+.ins h3{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--lime);letter-spacing:0;margin-bottom:8px}
+.ins p{margin:0;font-size:16px;line-height:1.5;color:#e5e5ea}
+.list{padding:4px 0}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;width:100%;text-align:start;min-height:64px}
+.row+.row{border-top:1px solid var(--ln)}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:#111}
+.row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{font-size:14px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .a{font-weight:600;text-align:end;white-space:nowrap}
+.row .a small{display:block;font-size:13px;font-weight:500}
+.row .a.neg{color:var(--ok)}
+.row .s.up{color:var(--bad)}.row .s.dn{color:var(--ok)}
+.chev{color:var(--mu);margin-left:6px}
+.empty{padding:28px 18px;text-align:center;color:var(--mu)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
 </style>
-<section class="wrap hero" id="hero">
-  <div class="ro" id="readout">
-    <div class="k" id="roK"></div>
-    <div><div class="big" id="roBig">—</div><div class="of" id="roOf"></div></div>
-    <div class="st" id="roSt"><h2></h2><p></p></div>
-    <div class="cta"><button class="a" id="addB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Aggiungi spesa</button><button class="b" id="csvB">Carica CSV</button></div>
+  <header class="th">
+    <h1>Budget</h1>
+    <button class="lime" id="editBud">Modifica budget</button>
+  </header>
+  <div class="sub"><span class="chip" id="chip">In linea</span><span class="mu">·</span><span class="mnav"><button class="mprev" aria-label="Mese precedente">‹</button><b class="mlbl"></b><button class="mnext" aria-label="Mese successivo">›</button></span></div>
+  <div class="gw"><svg id="gauge" viewBox="0 0 340 190" aria-hidden="true"></svg><div class="gin"><div class="l" id="gL">Ti restano</div><div class="v num" id="gV">—</div></div></div>
+  <div class="pill" id="perDay"><div><b class="num"></b><span></span></div></div>
+
+  <h2 class="sh">Rispetto alla media</h2>
+  <div class="card">
+    <div class="stats num" id="stats"></div>
+    <svg id="bars" height="150" aria-label="Spesa degli ultimi mesi"></svg>
+    <p class="cnote" id="cnote"></p>
   </div>
-  <div class="strips" id="strips"></div>
+
+  <div class="card ins" style="margin-top:14px"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l1 2.6 2.6 1-2.6 1L19 22l-1-2.4-2.6-1 2.6-1z"/></svg>Cosa noto</h3><p id="insP"></p></div>
+
+  <h2 class="sh">Ultime spese <button id="allB">Vedi tutte</button></h2>
+  <div class="card list" id="recent"></div>
 </section>
 
+<section id="tab-cats" hidden>
 <style>
-.sec{margin-top:16px}
-.sec h2{font-size:clamp(22px,2.6vw,28px)}
-.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.cw{position:relative}
-#chart{display:block;width:100%;touch-action:pan-y}
-#chart text{font:13px Inter,sans-serif;fill:var(--mu)}
-#chart .lb{font-weight:600}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--pn);font-size:14px;padding:8px 12px;border-radius:10px;white-space:nowrap;transform:translate(-50%,-100%);top:0}
-.tip[hidden]{display:none}
-.empty{text-align:center;padding:48px 16px}
-.empty h3{font-size:26px;margin-bottom:8px}
+.ctop{display:flex;justify-content:center;margin-top:6px}
+.mbox{display:inline-flex;align-items:center;background:var(--c1);border-radius:22px;padding:2px 4px}
+.mbox button{min-height:40px;padding:0 12px;font-size:20px;color:var(--mu)}
+.mbox b{font-weight:600;min-width:9em;text-align:center}
+.rw{position:relative;max-width:330px;margin:22px auto 0}
+#ring{display:block;width:100%;height:auto}
+#ring text{font-size:19px;text-anchor:middle;dominant-baseline:central}
+.rin{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rin span{color:var(--mu);font-size:16px}
+.rin b{font-size:clamp(32px,10vw,40px);letter-spacing:-.03em;display:block}
+.rin small{font-size:14px;font-weight:600}
 </style>
-<section class="wrap sec">
-  <div class="pn">
-    <div class="sh"><h2 id="chT">Andamento del mese</h2><span class="mu" id="chS"></span></div>
-    <div class="cw" id="cw"><svg id="chart" role="img" aria-label="Spesa cumulata del mese a confronto con budget e media"></svg><div class="tip" id="tip" hidden></div></div>
+  <div class="ctop"><div class="mbox"><button class="mprev" aria-label="Mese precedente">‹</button><b class="mlbl"></b><button class="mnext" aria-label="Mese successivo">›</button></div></div>
+  <div class="rw"><svg id="ring" viewBox="0 0 320 320" aria-hidden="true"></svg><div class="rin"><span>Totale speso</span><b class="num" id="rTot">—</b><small id="rCmp"></small></div></div>
+  <h2 class="sh">Categorie</h2>
+  <div class="card list" id="catList"></div>
+</section>
+
+<section id="tab-set" hidden>
+<style>
+.grp{background:var(--c1);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.it{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0 18px;min-height:56px;text-align:start}
+.it+.it{border-top:1px solid var(--ln)}
+.it span:last-child{color:var(--mu)}
+.it select{width:auto;min-height:36px;background:var(--c3);font-size:15px;padding:4px 10px;border-radius:10px}
+.it.red{color:var(--bad)}
+.foot{color:var(--mu);font-size:14px;text-align:center;margin-top:8px}
+</style>
+  <header class="th"><h1>Impostazioni</h1></header>
+  <div style="height:18px"></div>
+  <div class="grp">
+    <button class="it" id="sBudB"><span>Budget mensile</span><span class="num" id="sBudV"></span></button>
+    <button class="it" id="sImpB"><span>Importa estratto conto</span><span>Satispay, CSV</span></button>
+    <button class="it" id="sExpB"><span>Esporta CSV</span><span>Backup</span></button>
   </div>
-</section>
-
-<style>
-.two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.two{grid-template-columns:minmax(0,6fr) minmax(0,4fr)}}
-.cats{display:grid;gap:4px}
-.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 10px;margin:0 -10px;border-radius:10px;text-align:start;min-height:0;width:calc(100% + 20px)}
-.cr:hover,.cr.sel{background:var(--sf)}
-.cr .nm{font-weight:600}
-.cr .am{font:600 16px var(--hd);text-align:end}
-.cr .tr{grid-column:1/-1;height:8px;margin-top:4px}
-.cr .dl{grid-column:1/-1;font-size:14px;color:var(--mu)}
-.ins{display:grid;gap:12px}
-.in{border-top:1.5px solid var(--ln);padding-top:12px}
-.in:first-child{border:0;padding:0}
-.in b{display:block;font:600 18px/1.25 var(--hd);margin-bottom:2px}
-.in p{margin:0;color:var(--mu);font-size:15px}
-</style>
-<section class="wrap sec two">
-  <div class="pn"><div class="sh"><h2>Categorie</h2><span class="mu" id="catS"></span></div><div class="cats" id="cats"></div></div>
-  <div class="pn"><div class="sh"><h2>Cosa noto</h2></div><div class="ins" id="ins"></div></div>
-</section>
-
-<style>
-.lh{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.lh h2{margin-inline-end:auto}
-.lh input{width:min(260px,100%)}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--sf);border-radius:20px;padding:0 6px 0 14px;min-height:36px;font-size:15px}
-.chip button{min-height:32px;padding:0 8px}
-.rows{display:grid}
-.rw{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:start;padding:10px 8px;margin:0 -8px;border-radius:10px;border-top:1px solid var(--ln);width:calc(100% + 16px)}
-.rw:first-child{border-top:0}
-.rw:hover{background:var(--sf)}
-.rw .dt{color:var(--mu);font-size:14px}
-.rw .ds{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rw .ds small{display:block;color:var(--mu);font-size:13px}
-.rw .am{font:600 16px var(--hd)}
-.more{margin-top:8px;width:100%}
-</style>
-<section class="wrap sec" style="padding-bottom:48px">
-  <div class="pn">
-    <div class="lh"><h2>Movimenti</h2><span id="fChip"></span><input id="q" type="search" placeholder="Cerca" aria-label="Cerca tra i movimenti"><button class="btn" id="addB2">Aggiungi</button></div>
-    <div class="rows" id="rows"></div>
-    <button class="btn2 more" id="moreB" hidden>Mostra tutti</button>
+  <div class="grp">
+    <button class="it" id="sFace"><span>Face ID</span><span id="sFaceV">Disattivo</span></button>
+    <button class="it" id="sPin"><span>Cambia PIN</span><span>›</span></button>
+    <div class="it"><span>Blocco automatico</span><select id="sLock" aria-label="Blocco automatico"><option value="1">1 minuto</option><option value="5">5 minuti</option><option value="15">15 minuti</option><option value="0">Mai</option></select></div>
   </div>
+  <div class="grp">
+    <button class="it" id="sOut"><span>Esci</span><span id="sMail"></span></button>
+    <button class="it red" id="sWipe"><span>Elimina tutte le spese</span><span></span></button>
+  </div>
+  <p class="foot" id="sMsg"></p>
 </section>
+</main>
+
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(14px + var(--sb));display:flex;justify-content:center;gap:12px;pointer-events:none;z-index:20}
+.tabs{pointer-events:auto;display:flex;background:rgba(36,36,38,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:34px;padding:5px;gap:2px;box-shadow:0 8px 30px #0008}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:88px;min-height:58px;border-radius:30px;font-size:12px;font-weight:600;color:#d1d1d6}
+.tabs button svg{width:26px;height:26px}
+.tabs button.on{background:#48484a;color:var(--lime)}
+.fab{pointer-events:auto;width:68px;height:68px;border-radius:50%;background:rgba(36,36,38,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--lime);display:grid;place-items:center;box-shadow:0 8px 30px #0008;align-self:center}
+</style>
+<nav class="tabbar">
+  <div class="tabs" role="tablist">
+    <button data-tab="tracker" class="on" role="tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a10 10 0 0 0-10 10c0 2.4.9 4.7 2.4 6.4.4.4 1 .4 1.4 0l1.5-1.5a1 1 0 0 0 0-1.4A6.5 6.5 0 1 1 18.5 13c0 1.7-.6 3.2-1.8 4.5a1 1 0 0 0 0 1.4l1.5 1.5c.4.4 1 .4 1.4 0A10 10 0 0 0 12 3zm4.2 5.4-4.9 3.4a1.6 1.6 0 1 0 2 2l3.4-4.9c.3-.4-.1-.8-.5-.5z"/></svg>Tracker</button>
+    <button data-tab="cats" role="tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2.1A10 10 0 1 0 21.9 13H11z"/><path d="M13 2.1V11h8.9A10 10 0 0 0 13 2.1z" opacity=".55"/></svg>Categorie</button>
+    <button data-tab="set" role="tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Impostazioni</button>
+  </div>
+  <button class="fab" id="fab" aria-label="Aggiungi"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+</nav>
 </div>
 
 <style>
-dialog{border:0;border-radius:18px;padding:0;background:var(--pn);color:var(--ink);width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px)}
-dialog::backdrop{background:#0b0d0fb3}
-.dg{padding:clamp(18px,3vw,28px);display:grid;gap:14px}
-.dg h2{font-size:26px}
+dialog{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;border:0;padding:0;background:var(--c1);color:var(--ink);border-radius:28px 28px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40%);opacity:.4}}
+dialog::backdrop{background:#000a}
+.sg{padding:12px 20px calc(22px + var(--sb));display:grid;gap:16px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--c3);margin:0 auto 4px}
+.sgh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sgh h2{font-size:24px}
+.x{width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--c2);display:grid;place-items:center;color:#d1d1d6;flex:none}
+.big{font-size:40px;font-weight:700;min-height:68px;letter-spacing:-.02em}
+.ccs{display:flex;flex-wrap:wrap;gap:8px}
+.ccs button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 6px;border-radius:20px;background:var(--c2);font-size:15px;font-weight:500}
+.ccs button i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:16px;color:#111}
+.ccs button.on{background:var(--lime);color:#111}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.amt{font:600 32px var(--hd);min-height:60px}
-.act{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding-top:4px}
-.act .del{margin-inline-end:auto;color:var(--red)}
-.ccs{display:flex;flex-wrap:wrap;gap:6px}
-.ccs button{min-height:38px;border:1.5px solid var(--ln);border-radius:20px;padding:0 12px;font-size:15px}
-.ccs button.on{background:var(--ink);color:var(--pn);border-color:var(--ink)}
-.drop{border:2px dashed var(--ln);border-radius:14px;padding:28px 16px;text-align:center;display:block;color:var(--ink);font-size:16px;cursor:pointer}
-.drop.ov{border-color:var(--ink);background:var(--sf)}
+.act{display:flex;gap:10px}
+.act .btn{flex:1}
+.del{color:var(--bad);font-weight:600;padding:0 14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--c2);border-radius:14px;padding:3px}
+.seg button{min-height:40px;border-radius:11px;font-weight:600;font-size:15px;color:#d1d1d6}
+.seg button.on{background:var(--c3);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:0;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--lime)}
+.hint{font-size:14px;color:var(--mu);margin:-6px 0 0}
+.qk{display:flex;gap:8px;flex-wrap:wrap}
+.qk button{min-height:36px;padding:0 14px;border-radius:18px;background:var(--c2);font-size:14px;font-weight:600}
+.menu{display:grid;gap:10px}
+.menu button{display:flex;align-items:center;gap:14px;background:var(--c2);border-radius:18px;padding:12px 16px;text-align:start;min-height:64px}
+.menu button b{display:block}.menu button span{font-size:14px;color:var(--mu)}
+.menu .ico{background:var(--lime)}
+.drop{display:block;border:2px dashed var(--c3);border-radius:20px;padding:30px 16px;text-align:center;cursor:pointer}
+.drop.ov{border-color:var(--lime);background:var(--c2)}
+.sumc{background:var(--c2);border-radius:18px;padding:16px}
+.sumc b{font-size:20px;display:block}
+.sumc ul{margin:8px 0 0;padding-left:18px;color:var(--mu);font-size:14px}
 .scroll{overflow-x:auto}
 .pv{border-collapse:collapse;width:100%;font-size:14px}
-.pv td,.pv th{padding:6px 8px;border-top:1px solid var(--ln);text-align:start;white-space:nowrap}
+.pv td,.pv th{padding:7px 8px;border-top:1px solid var(--ln);text-align:start;white-space:nowrap}
 .pv th{color:var(--mu);font-weight:500;border:0}
 .pv td.n{text-align:end}
-.sum{font:600 18px/1.3 var(--hd)}
-.opt{display:flex;gap:8px;flex-wrap:wrap}
-.opt label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;border:1.5px solid var(--ln);border-radius:10px;padding:8px 12px;margin:0;cursor:pointer}
-.opt input{width:auto;min-height:0}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--pn);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;z-index:60;max-width:calc(100% - 24px);font-size:15px}
-#toast[hidden]{display:none}
-#toast button{color:var(--pn);font-weight:600;text-decoration:underline}
+.slist{background:var(--c2);border-radius:18px;padding:2px 0}
+.slist .row+.row{border-color:var(--c3)}
+#toast{position:fixed;left:50%;bottom:calc(100px + var(--sb));transform:translateX(-50%);background:#f2f2f7;color:#111;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:70;max-width:calc(100% - 32px);font-size:15px;font-weight:500;box-shadow:0 8px 30px #0008}
+#toast button{min-height:36px;padding:0 12px;border-radius:10px;background:#111;color:var(--lime);font-weight:600}
 </style>
 
-<dialog id="dAdd"><form class="dg" id="fAdd">
-  <h2 id="aT">Nuova spesa</h2>
-  <div><label for="aAmt">Importo (€)</label><input id="aAmt" class="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" required></div>
+<dialog id="dMenu"><div class="sg"><div class="grab"></div>
+  <div class="menu">
+    <button id="mAdd"><span class="ico">✏️</span><div><b>Aggiungi spesa</b><span>Inserisci a mano importo e categoria</span></div></button>
+    <button id="mImp"><span class="ico">📥</span><div><b>Importa estratto conto</b><span>Export Satispay (.xlsx o .csv) o CSV della banca</span></div></button>
+  </div>
+</div></dialog>
+
+<dialog id="dAdd"><form class="sg" id="fAdd"><div class="grab"></div>
+  <div class="sgh"><h2 id="aT">Nuova spesa</h2><button type="button" class="x" data-close aria-label="Chiudi">✕</button></div>
+  <div><label for="aAmt">Importo (€)</label><input id="aAmt" class="big num" inputmode="decimal" placeholder="0,00" autocomplete="off" required></div>
   <div><label for="aDesc">Descrizione</label><input id="aDesc" placeholder="es. Esselunga, cena con amici" autocomplete="off"></div>
   <div><label>Categoria</label><div class="ccs" id="aCats"></div></div>
-  <div class="g2"><div><label for="aDate">Data</label><input id="aDate" type="date" required></div><div><label for="aNew">Altra categoria</label><input id="aNew" placeholder="Nuova…" autocomplete="off"></div></div>
-  <div class="act"><button type="button" class="del" id="aDel" hidden>Elimina</button><button type="button" class="btn2" data-close>Annulla</button><button class="btn" id="aSave">Salva</button></div>
+  <label class="chk" id="aAllW" hidden><input type="checkbox" id="aAll"> <span id="aAllT"></span></label>
+  <div><label for="aDate">Data</label><input id="aDate" type="date" required></div>
+  <div class="act"><button type="button" class="del" id="aDel" hidden>Elimina</button><button class="btn">Salva</button></div>
 </form></dialog>
 
-<dialog id="dCsv"><div class="dg">
-  <h2>Carica un CSV</h2>
-  <div id="c1">
-    <label class="drop" id="drop" for="cFile"><b>Scegli il file</b> o trascinalo qui<br><span class="mu" style="font-size:14px">L'estratto conto della banca o un tuo foglio, in formato .csv</span></label>
-    <input id="cFile" type="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+<dialog id="dBud"><form class="sg" id="fBud"><div class="grab"></div>
+  <div class="sgh"><h2>Budget</h2><button type="button" class="x" data-close aria-label="Chiudi">✕</button></div>
+  <div><label for="bAmt">Quanto vuoi spendere al mese (€)</label><input id="bAmt" class="big num" inputmode="decimal" required></div>
+  <div class="qk" id="bQk"></div>
+  <div class="seg" id="bSeg"><button type="button" data-v="all" class="on">Da ora in poi</button><button type="button" data-v="one" id="bOne">Solo questo mese</button></div>
+  <p class="hint" id="bHint"></p>
+  <div class="act"><button type="button" class="del" id="bReset" hidden>Togli eccezione</button><button class="btn">Salva budget</button></div>
+</form></dialog>
+
+<dialog id="dList"><div class="sg"><div class="grab"></div>
+  <div class="sgh"><div style="display:flex;align-items:center;gap:12px"><span class="ico" id="lIco" hidden></span><div><h2 id="lT"></h2><div class="mu" id="lS" style="font-size:15px;margin-top:4px"></div></div></div><button type="button" class="x" data-close aria-label="Chiudi">✕</button></div>
+  <input id="lQ" type="search" placeholder="Cerca" aria-label="Cerca">
+  <div class="slist" id="lRows"></div>
+</div></dialog>
+
+<dialog id="dImp"><div class="sg"><div class="grab"></div>
+  <div class="sgh"><h2>Importa</h2><button type="button" class="x" data-close aria-label="Chiudi">✕</button></div>
+  <div id="i1">
+    <label class="drop" id="drop" for="iFile"><b>Scegli il file</b><br><span class="mu" style="font-size:14px">Export Satispay (.xlsx o .csv), oppure un CSV della banca</span></label>
+    <input id="iFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <p class="mu" id="iLoad" style="margin:12px 0 0;font-size:14px"></p>
   </div>
-  <div id="c2" hidden class="lkf">
+  <div id="iSat" hidden style="display:grid;gap:14px">
+    <div class="sumc"><span class="mu" style="font-size:14px">Estratto conto Satispay</span><b id="sTot"></b><ul id="sEx"></ul></div>
+    <label class="chk"><input type="checkbox" id="sPers" checked> Includi i pagamenti a persone (cene divise, regali…)</label>
+  </div>
+  <div id="iGen" hidden style="display:grid;gap:14px">
     <div class="g2">
       <div><label for="mD">Colonna data</label><select id="mD"></select></div>
       <div><label for="mA">Colonna importo</label><select id="mA"></select></div>
       <div><label for="mT">Colonna descrizione</label><select id="mT"></select></div>
       <div><label for="mC">Colonna categoria</label><select id="mC"></select></div>
     </div>
-    <div class="opt" role="radiogroup" aria-label="Come sono scritte le spese">
-      <label><input type="radio" name="sg" value="neg"> Spese negative, entrate ignorate</label>
-      <label><input type="radio" name="sg" value="pos"> Spese positive</label>
-    </div>
-    <div class="sum" id="cSum"></div>
-    <div class="scroll"><table class="pv" id="cPv"></table></div>
+    <div class="seg" id="gSeg"><button type="button" data-v="neg">Spese negative</button><button type="button" data-v="pos">Spese positive</button></div>
+    <div class="sumc"><b id="gSum"></b></div>
   </div>
-  <div class="act"><button type="button" class="btn2" data-close>Annulla</button><button class="btn" id="cGo" hidden>Importa</button></div>
+  <div class="scroll" id="iPvW" hidden><table class="pv" id="iPv"></table></div>
+  <button class="btn" id="iGo" hidden>Importa</button>
 </div></dialog>
 
-<dialog id="dSet"><form class="dg" id="fSet">
-  <h2>Impostazioni</h2>
-  <div><label for="sBud">Budget mensile (€)</label><input id="sBud" inputmode="decimal"></div>
-  <div><label for="sLock">Blocco automatico</label><select id="sLock"><option value="1">Dopo 1 minuto in background</option><option value="5">Dopo 5 minuti</option><option value="15">Dopo 15 minuti</option><option value="0">Solo quando premo Blocca</option></select></div>
-  <div class="opt"><button type="button" class="btn2" id="sFace">Attiva Face ID</button><button type="button" class="btn2" id="sPin">Cambia PIN</button><button type="button" class="btn2" id="sExp">Esporta CSV</button><button type="button" class="btn2" id="sOut">Esci</button></div>
-  <p class="mu" id="sMsg" style="margin:0;font-size:14px"></p>
-  <div class="act"><button type="button" class="del" id="sWipe">Elimina tutte le spese</button><button type="button" class="btn2" data-close>Chiudi</button><button class="btn">Salva</button></div>
-</form></dialog>
-
-<dialog id="dOk"><div class="dg"><h2 id="okT"></h2><p id="okP" class="mu" style="margin:0"></p><div class="act"><button type="button" class="btn2" data-close>Annulla</button><button class="btn" id="okGo" style="background:var(--red);color:#fff"></button></div></div></dialog>
+<dialog id="dOk"><div class="sg"><div class="grab"></div><h2 id="okT"></h2><p id="okP" class="mu" style="margin:0"></p><div class="act"><button type="button" class="btn2" data-close style="flex:1">Annulla</button><button class="btn" id="okGo" style="background:var(--bad);color:#fff"></button></div></div></dialog>
 
 <div id="toast" hidden role="status"><span id="tMsg"></span><button id="tAct" hidden></button></div>
+
 <script type="module" src="app.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>

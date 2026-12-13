@@ -1,6 +1,6 @@
 // Service worker: l'app si apre anche offline.
 // Quando cambi un file dell'app, aumenta VERSION per forzare l'aggiornamento.
-const VERSION = 'spese-v1';
+const VERSION = 'spese-v2';
 const SHELL = [
   './',
   './index.html',
@@ -39,8 +39,8 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // SDK di Firebase e font: dalla cache, aggiornati in background.
-  if (/^(www\.gstatic\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(url.hostname)) {
+  // SDK di Firebase e lettore Excel: dalla cache, aggiornati in background.
+  if (/^(www\.gstatic\.com|cdn\.jsdelivr\.net)$/.test(url.hostname)) {
     e.respondWith(
       caches.open(VERSION).then(async c => {
         const hit = await c.match(req);

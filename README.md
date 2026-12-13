@@ -42,6 +42,20 @@ icons/                icone dell'app
 
 Su Android: Chrome → menu ⋮ → **Installa app**.
 
+## Importare i dati da Satispay
+
+Nell'app Satispay vai su Profilo → Movimenti → Esporta e scegli il periodo. Poi nell'app Spese tocca **+** → **Importa estratto conto** e scegli il file, `.xlsx` o `.csv`.
+
+- **Spese:** pagamenti con carta e nei negozi, trasferimenti a persone (si possono escludere con un interruttore), gift card, PagoPA, bonifici in uscita e commissioni.
+- **Rimborsi:** vengono sottratti dalla categoria della spesa.
+- **Ignorati:** entrate, salvadanaio e arrotondamenti, investimenti, fondo pensione, conversioni in benefit e operazioni annullate.
+- **Doppioni:** si riconoscono dall'ID Satispay, quindi puoi reimportare un mese già caricato senza duplicare nulla.
+- **Buoni pasto e benefit:** la quota pagata così resta nella spesa e la trovi negli insight.
+
+Se una categoria è sbagliata, apri la spesa, cambiala e lascia attivo "Applica a tutte le spese …". Le importazioni successive dello stesso esercente useranno quella categoria.
+
+La prima volta che importi un `.xlsx` serve la connessione, perché l'app scarica il lettore Excel.
+
 ## Aggiornare l'app
 
 Modifica i file e fai commit. Quando cambi qualcosa, aumenta anche `VERSION` in `sw.js` (es. `spese-v2`): così il telefono scarica la nuova versione alla prossima apertura con rete. A volte serve chiudere l'app e riaprirla due volte.
@@ -55,5 +69,5 @@ Poi apri `http://localhost:8080`. `localhost` è già tra i domini autorizzati d
 
 ## Dati
 
-- **Struttura**: `users/<uid>/meta/settings` contiene budget, hash del PIN e blocco automatico. `users/<uid>/months/<AAAA-MM>` contiene `{ items: [...] }`, con un documento per mese e ogni spesa nella forma `{id, d, a, t, c, s, ts}` (data, importo, descrizione, categoria, origine, ora di inserimento).
+- **Struttura**: `users/<uid>/meta/settings` contiene budget abituale, budget dedicati a singoli mesi (`budgets`), hash del PIN e blocco automatico. `users/<uid>/months/<AAAA-MM>` contiene `{ items: [...] }`, con un documento per mese e ogni spesa nella forma `{id, d, a, t, c, s, ts, x?, n?, bp?, u?}`: data, importo (negativo per i rimborsi), descrizione, categoria, origine, ora di inserimento, ID Satispay, nota, quota pagata con buoni o benefit, categoria scelta da te.
 - **Backup**: Impostazioni → **Esporta CSV**. Lo stesso file si può reimportare con *Carica CSV*: i doppioni vengono saltati.
