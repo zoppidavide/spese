@@ -71,3 +71,6 @@ Poi apri `http://localhost:8080`. `localhost` è già tra i domini autorizzati d
 
 - **Struttura**: `users/<uid>/meta/settings` contiene budget abituale, budget dedicati a singoli mesi (`budgets`), hash del PIN e blocco automatico. `users/<uid>/months/<AAAA-MM>` contiene `{ items: [...] }`, con un documento per mese e ogni spesa nella forma `{id, d, a, t, c, s, ts, x?, n?, bp?, u?}`: data, importo (negativo per i rimborsi), descrizione, categoria, origine, ora di inserimento, ID Satispay, nota, quota pagata con buoni o benefit, categoria scelta da te.
 - **Backup**: Impostazioni → **Esporta CSV**. Lo stesso file si può reimportare con *Carica CSV*: i doppioni vengono saltati.
+
+## Novità Home (v4)
+Nuova Home: gauge a segmenti, grafico cumulato vs media, card consigli, tema chiaro/scuro (Impostazioni → Aspetto), animazione d’ingresso. Il service worker è a spese-v4: ricaricare l’app una volta per aggiornarla.

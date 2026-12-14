@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spese</title>
 <meta name="theme-color" content="#000000">
+<script>try{var th=localStorage.getItem("theme")||"auto",lt=th==="light"||(th==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.dataset.theme=lt?"light":"dark";document.querySelector("meta[name=theme-color]").content=lt?"#f8f8fa":"#000000"}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -13,7 +14,8 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#000;--c1:#1c1c1e;--c2:#2c2c2e;--c3:#3a3a3c;--ink:#fff;--mu:#8e8e93;--ln:#38383a;--lime:#e6f48f;--lime2:#d4ea5c;--ok:#7ee08a;--warn:#f5c451;--bad:#ff6b5e;--r:22px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root{color-scheme:dark;--bg:#000;--c1:#1c1c1e;--c2:#2c2c2e;--c3:#3a3a3c;--ink:#fff;--mu:#8e8e93;--ln:#38383a;--lime:#e6f48f;--lime2:#d4ea5c;--ok:#7ee08a;--warn:#f5c451;--bad:#ff6b5e;--okTx:#7ee08a;--badTx:#ff6b5e;--acc:#e6f48f;--sub:#d1d1d6;--body:#e5e5ea;--off:#2c2c2e;--avg:#aeaeb2;--tabbg:rgba(36,36,38,.72);--tabon:rgba(120,120,128,.36);--tabonink:#e6f48f;--tabink:#d1d1d6;--tabbd:rgba(255,255,255,.10);--fabbg:rgba(36,36,38,.72);--fabink:#e6f48f;--shadow:#00000088;--toastbg:#f2f2f7;--toastink:#111;--toastbtn:#111;--scrim:#000a;--r:22px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light;--bg:#f8f8fa;--c1:#fff;--c2:#efeff2;--c3:#dddde2;--ink:#000;--mu:#6c6c70;--ln:#e5e5ea;--ok:#34c759;--warn:#f5b301;--bad:#ff3b30;--okTx:#1f8a3b;--badTx:#d92d20;--acc:#4d5c00;--sub:#3a3a3c;--body:#1c1c1e;--off:#dddde2;--avg:#8e8e93;--tabbg:rgba(255,255,255,.62);--tabon:rgba(120,120,128,.18);--tabonink:#1c1c1e;--tabink:#48484a;--tabbd:rgba(255,255,255,.8);--fabbg:#e6f48f;--fabink:#1c1c1e;--shadow:#0000001f;--toastbg:#1c1c1e;--toastink:#fff;--toastbtn:#3a3a3c;--scrim:#0006}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -43,7 +45,7 @@ label{display:block;font-size:14px;color:var(--mu);margin:0 0 6px}
 .lkico{width:64px;height:64px;border-radius:20px;background:var(--c1);display:grid;place-items:center;margin:0 auto}
 .dots{display:flex;gap:16px;justify-content:center;margin:6px 0 30px;min-height:16px}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--c3)}
-.dots i.on{background:var(--lime)}
+.dots i.on{background:var(--acc)}
 .dots.err i{background:var(--bad);animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:18px 26px;justify-content:center}
@@ -56,7 +58,7 @@ label{display:block;font-size:14px;color:var(--mu);margin:0 0 6px}
 </style>
 <div id="lock">
   <div class="lk">
-    <div class="lkico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e6f48f" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <div class="lkico" style="color:var(--acc)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
     <h1 id="lkT">Spese</h1>
     <p id="lkS">Caricamento…</p>
     <button id="lkFaceGo" class="btn" style="width:100%;margin-bottom:22px" hidden>Sblocca con Face ID</button>
@@ -86,25 +88,28 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
 .th{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 4px}
 .th h1{font-size:36px}
 .sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:16px;font-weight:600}
-.th .lime{padding-top:10px}
 .chip{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}.chip.info{color:var(--mu)}
 .mnav{display:inline-flex;align-items:center;gap:0}
 .mnav button{min-height:36px;padding:0 6px;color:var(--mu);font-size:20px}
 .mnav b{font-weight:600}
-.lime{color:var(--lime);font-weight:600;font-size:16px;min-height:36px;padding-top:6px;white-space:nowrap}
+.lime{color:var(--acc);font-weight:600;font-size:16px;min-height:36px;padding-top:6px;white-space:nowrap}
 .sh{font-size:21px;margin:26px 2px 12px;display:flex;justify-content:space-between;align-items:baseline}
-.sh button{font-size:16px;color:var(--lime);font-weight:600;min-height:32px;letter-spacing:0}
+.sh button{font-size:16px;color:var(--acc);font-weight:600;min-height:32px;letter-spacing:0}
 </style>
 <main>
 
 <section id="tab-tracker">
 <style>
-.gw{position:relative;max-width:380px;margin:18px auto 0}
+.hb{display:inline-flex;align-items:center;gap:2px;min-height:44px;font:inherit;letter-spacing:inherit;color:var(--ink)}
+.hb svg{margin-top:5px;color:var(--mu)}
+.gw{position:relative;max-width:380px;margin:4px auto 0}
 #gauge{display:block;width:100%;height:auto}
-.gin{position:absolute;left:0;right:0;bottom:4%;text-align:center}
-.gin .l{font-size:16px;color:#d1d1d6;font-weight:500}
-.gin .v{font-size:clamp(44px,13vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
-.gin .v small{font-size:.62em;color:var(--mu);font-weight:600;margin-right:2px}
+.gin{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+.gin .l{font-size:15px;color:var(--sub);font-weight:500}
+.gin .v{font-size:clamp(42px,13vw,52px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.gin .v small{font-size:.62em;font-weight:600;margin-left:3px}
+.gin .s{font-size:15px;color:var(--mu);font-weight:500}
+.sg0{fill:var(--off);stroke:var(--off)}
 .pill{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--c1);border-radius:20px;padding:12px 18px;margin:14px auto 0;max-width:380px;text-align:center}
 .pill b{display:block;font-size:17px}
 .pill span{display:block;font-size:14px;color:var(--mu)}
@@ -113,12 +118,17 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
 .stats div:first-child{padding-left:0;border:0}
 .stats span{display:block;font-size:14px;color:var(--mu)}
 .stats b{display:block;font-size:20px;font-weight:700;margin-top:2px;white-space:nowrap}
-.up{color:var(--bad)}.dn{color:var(--ok)}
-#bars{display:block;width:100%;margin-top:14px}
-#bars text{font-size:12px;fill:var(--mu)}
-.cnote{font-size:14px;color:var(--mu);margin:8px 0 0}
-.ins h3{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--lime);letter-spacing:0;margin-bottom:8px}
-.ins p{margin:0;font-size:16px;line-height:1.5;color:#e5e5ea}
+.up{color:var(--badTx)}.dn{color:var(--okTx)}
+#chart{display:block;width:100%;height:auto;margin-top:16px}
+#chart text{font-size:11px;fill:var(--mu)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--mu)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.cnote{font-size:14px;line-height:1.45;color:var(--mu);margin:10px 0 0}
+.tip h3{font-size:17px;font-weight:600;line-height:1.35;letter-spacing:0;margin:0}
+.tsec{margin-top:16px}
+.tsec .tt{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
+.tsec .tt i{font-style:normal;font-size:18px;line-height:1}
+.tsec p{margin:4px 0 0 26px;font-size:16px;line-height:1.45;color:var(--body)}
 .list{padding:4px 0}
 .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;width:100%;text-align:start;min-height:64px}
 .row+.row{border-top:1px solid var(--ln)}
@@ -127,28 +137,28 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
 .row .s{font-size:14px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .a{font-weight:600;text-align:end;white-space:nowrap}
 .row .a small{display:block;font-size:13px;font-weight:500}
-.row .a.neg{color:var(--ok)}
-.row .s.up{color:var(--bad)}.row .s.dn{color:var(--ok)}
+.row .a.neg{color:var(--okTx)}
+.row .s.up{color:var(--badTx)}.row .s.dn{color:var(--okTx)}
 .chev{color:var(--mu);margin-left:6px}
 .empty{padding:28px 18px;text-align:center;color:var(--mu)}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
 </style>
   <header class="th">
-    <h1>Budget</h1>
-    <button class="lime" id="editBud">Modifica budget</button>
+    <h1><button class="hb" id="editBud" aria-label="Modifica budget">Budget<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></h1>
   </header>
-  <div class="sub"><span class="chip" id="chip">In linea</span><span class="mu">·</span><span class="mnav"><button class="mprev" aria-label="Mese precedente">‹</button><b class="mlbl"></b><button class="mnext" aria-label="Mese successivo">›</button></span></div>
-  <div class="gw"><svg id="gauge" viewBox="0 0 340 190" aria-hidden="true"></svg><div class="gin"><div class="l" id="gL">Ti restano</div><div class="v num" id="gV">—</div></div></div>
+  <div class="ctop" style="margin-top:18px"><div class="mbox"><button class="mprev" aria-label="Mese precedente">‹</button><b class="mlbl"></b><button class="mnext" aria-label="Mese successivo">›</button></div></div>
+  <div class="gw"><svg id="gauge" viewBox="0 14 360 186" role="img"></svg><div class="gin"><div class="l" id="gL">Hai speso</div><div class="v num" id="gV">—</div><div class="s num" id="gS"></div></div></div>
   <div class="pill" id="perDay"><div><b class="num"></b><span></span></div></div>
 
-  <h2 class="sh">Rispetto alla media</h2>
+  <h2 class="sh" style="margin-top:28px">Come stai andando</h2>
   <div class="card">
     <div class="stats num" id="stats"></div>
-    <svg id="bars" height="150" aria-label="Spesa degli ultimi mesi"></svg>
+    <svg id="chart" viewBox="0 0 318 200" role="img" aria-label="Spesa cumulata del mese a confronto con la media dei mesi precedenti"></svg>
+    <div class="leg"><span><svg width="18" height="6" aria-hidden="true"><line x1="2" x2="16" y1="3" y2="3" id="lgM" stroke-width="3" stroke-linecap="round"/></svg>Questo mese</span><span><svg width="18" height="6" aria-hidden="true"><line x1="1" x2="17" y1="3" y2="3" style="stroke:var(--avg)" stroke-width="2" stroke-dasharray="4 3"/></svg>Media</span><span><svg width="18" height="6" aria-hidden="true"><line x1="2" x2="16" y1="3" y2="3" style="stroke:var(--bad)" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/></svg>Budget</span></div>
     <p class="cnote" id="cnote"></p>
   </div>
 
-  <div class="card ins" style="margin-top:14px"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l1 2.6 2.6 1-2.6 1L19 22l-1-2.4-2.6-1 2.6-1z"/></svg>Cosa noto</h3><p id="insP"></p></div>
+  <div class="card tip" style="margin-top:14px"><h3 id="tipH"></h3><div id="tipS"></div></div>
 
   <h2 class="sh">Ultime spese <button id="allB">Vedi tutte</button></h2>
   <div class="card list" id="recent"></div>
@@ -192,6 +202,7 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
     <button class="it" id="sExpB"><span>Esporta CSV</span><span>Backup</span></button>
   </div>
   <div class="grp">
+    <div class="it"><span>Aspetto</span><select id="sTheme" aria-label="Aspetto"><option value="auto">Automatico</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></div>
     <button class="it" id="sFace"><span>Face ID</span><span id="sFaceV">Disattivo</span></button>
     <button class="it" id="sPin"><span>Cambia PIN</span><span>›</span></button>
     <div class="it"><span>Blocco automatico</span><select id="sLock" aria-label="Blocco automatico"><option value="1">1 minuto</option><option value="5">5 minuti</option><option value="15">15 minuti</option><option value="0">Mai</option></select></div>
@@ -206,11 +217,11 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
 
 <style>
 .tabbar{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(14px + var(--sb));display:flex;justify-content:center;gap:12px;pointer-events:none;z-index:20}
-.tabs{pointer-events:auto;display:flex;background:rgba(36,36,38,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:34px;padding:5px;gap:2px;box-shadow:0 8px 30px #0008}
-.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:88px;min-height:58px;border-radius:30px;font-size:12px;font-weight:600;color:#d1d1d6}
+.tabs{pointer-events:auto;display:flex;background:var(--tabbg);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-radius:34px;padding:5px;gap:2px;box-shadow:0 8px 30px var(--shadow),inset 0 0 0 1px var(--tabbd)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:88px;min-height:58px;border-radius:30px;font-size:12px;font-weight:600;color:var(--tabink)}
 .tabs button svg{width:26px;height:26px}
-.tabs button.on{background:#48484a;color:var(--lime)}
-.fab{pointer-events:auto;width:68px;height:68px;border-radius:50%;background:rgba(36,36,38,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--lime);display:grid;place-items:center;box-shadow:0 8px 30px #0008;align-self:center}
+.tabs button.on{background:var(--tabon);color:var(--tabonink)}
+.fab{pointer-events:auto;width:68px;height:68px;border-radius:50%;background:var(--fabbg);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);color:var(--fabink);display:grid;place-items:center;box-shadow:0 8px 30px var(--shadow),inset 0 0 0 1px var(--tabbd);align-self:center}
 </style>
 <nav class="tabbar">
   <div class="tabs" role="tablist">
@@ -226,12 +237,12 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
 dialog{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;border:0;padding:0;background:var(--c1);color:var(--ink);border-radius:28px 28px 0 0;overflow:auto;overscroll-behavior:contain}
 dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(40%);opacity:.4}}
-dialog::backdrop{background:#000a}
+dialog::backdrop{background:var(--scrim)}
 .sg{padding:12px 20px calc(22px + var(--sb));display:grid;gap:16px}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--c3);margin:0 auto 4px}
 .sgh{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sgh h2{font-size:24px}
-.x{width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--c2);display:grid;place-items:center;color:#d1d1d6;flex:none}
+.x{width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--c2);display:grid;place-items:center;color:var(--sub);flex:none}
 .big{font-size:40px;font-weight:700;min-height:68px;letter-spacing:-.02em}
 .ccs{display:flex;flex-wrap:wrap;gap:8px}
 .ccs button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 6px;border-radius:20px;background:var(--c2);font-size:15px;font-weight:500}
@@ -242,7 +253,7 @@ dialog::backdrop{background:#000a}
 .act .btn{flex:1}
 .del{color:var(--bad);font-weight:600;padding:0 14px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--c2);border-radius:14px;padding:3px}
-.seg button{min-height:40px;border-radius:11px;font-weight:600;font-size:15px;color:#d1d1d6}
+.seg button{min-height:40px;border-radius:11px;font-weight:600;font-size:15px;color:var(--sub)}
 .seg button.on{background:var(--c3);color:var(--ink)}
 .chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:0;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;accent-color:var(--lime)}
@@ -263,13 +274,13 @@ dialog::backdrop{background:#000a}
 .pv td,.pv th{padding:7px 8px;border-top:1px solid var(--ln);text-align:start;white-space:nowrap}
 .pv th{color:var(--mu);font-weight:500;border:0}
 .pv td.n{text-align:end}
-.imsg{margin:0;background:var(--c2);border-radius:14px;padding:12px 14px;font-size:15px;color:#e5e5ea}
+.imsg{margin:0;background:var(--c2);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--body)}
 .ibar{position:sticky;bottom:calc(-22px - var(--sb));display:grid;gap:10px;background:var(--c1);padding:8px 0 4px;z-index:2}
 .ibar:has(#iGo[hidden]):has(#iBack[hidden]){display:none}
 .slist{background:var(--c2);border-radius:18px;padding:2px 0}
 .slist .row+.row{border-color:var(--c3)}
-#toast{position:fixed;left:50%;bottom:calc(100px + var(--sb));transform:translateX(-50%);background:#f2f2f7;color:#111;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:70;max-width:calc(100% - 32px);font-size:15px;font-weight:500;box-shadow:0 8px 30px #0008}
-#toast button{min-height:36px;padding:0 12px;border-radius:10px;background:#111;color:var(--lime);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(100px + var(--sb));transform:translateX(-50%);background:var(--toastbg);color:var(--toastink);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:70;max-width:calc(100% - 32px);font-size:15px;font-weight:500;box-shadow:0 8px 30px var(--shadow)}
+#toast button{min-height:36px;padding:0 12px;border-radius:10px;background:var(--toastbtn);color:#e6f48f;font-weight:600}
 </style>
 
 <dialog id="dMenu"><div class="sg"><div class="grab"></div>

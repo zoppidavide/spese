@@ -87,41 +87,23 @@ function stats(k){
   for(const c in pc)pc[c]/=prev.length;
   return{k,items,days,cur,fut,day,B,total,totalTo,prev,avg,avgTo,pace,left,cats,cn,pc};
 }
-function status(s){
-  if(s.fut)return{tone:'info',chip:'Non iniziato'};
-  if(!s.B)return{tone:'info',chip:'Senza budget'};
-  if(!s.cur)return s.total<=s.B?{tone:'ok',chip:'Nel budget'}:{tone:'bad',chip:'Sforato'};
-  if(s.total>s.B)return{tone:'bad',chip:'Budget superato'};
-  if(s.total>s.pace*1.08)return{tone:'warn',chip:'Ritmo alto'};
-  return{tone:'ok',chip:'In linea'};
+function tone(s){
+  if(s.fut||!s.B)return'ok';
+  if(!s.cur)return s.total<=s.B?'ok':'bad';
+  if(s.total>s.B)return'bad';
+  if(s.total>s.pace*1.08)return'warn';
+  return'ok';
 }
-function insights(s){
-  const out=[],nm=mName(s.k);
-  if(s.fut)return['Questo mese non è ancora iniziato: puoi già registrare spese previste.'];
-  if(!s.items.length)return[s.cur?'Ancora nessuna spesa questo mese.':`Nessuna spesa registrata a ${nm}.`,'Importa l’estratto conto Satispay per riempire i mesi e avere la media di confronto.'];
-  const rem=s.B-s.total;
-  if(s.cur&&s.B){
-    const proj=s.day>=5?s.total/s.day*s.days:null;
-    if(rem<0)out.push(`Hai superato il budget di ${f0(-rem)} con ${s.left} giorni ancora davanti.`);
-    else if(s.total>s.pace*1.08)out.push(`Stai spendendo più veloce del previsto: sei ${f0(s.total-s.pace)} sopra il ritmo del budget${proj?` e a questo passo chiuderesti intorno a ${f0(proj)}`:''}.`);
-    else out.push(`Sei ${f0(Math.max(0,s.pace-s.total))} sotto il ritmo del budget: ottimo lavoro.`);
-  }else if(!s.cur&&s.B){
-    out.push(rem>=0?`A ${nm} sei rimasto nel budget, con ${f0(rem)} avanzati.`:`A ${nm} hai sforato il budget di ${f0(-rem)}.`);
-  }
-  if(s.avgTo){const d=(s.totalTo-s.avgTo)/s.avgTo;if(Math.abs(d)>=.05)out.push(`${s.cur?'A questo punto del mese':'In tutto'} hai speso il ${pct(d)} ${d>0?'in più':'in meno'} della tua media.`)}
+const cumOf=k=>{const a=new Array(dim(k)).fill(0);(months[k]||[]).forEach(i=>{const d=+i.d.slice(8)-1;if(d>=0&&d<a.length)a[d]+=i.a});let r=0;return a.map(v=>(r+=v))};
+function tips(s,tn){
+  const out=[];if(s.fut||!s.items.length||!s.B)return out;
+  const rem=s.B-s.total,cur=s.cur;
   const d=Object.keys({...s.cats,...s.pc}).map(c=>({c,v:s.cats[c]||0,a:s.pc[c]||0,d:(s.cats[c]||0)-(s.pc[c]||0)}));
   const up=d.filter(x=>x.c!=='Altro'&&x.a&&x.d>Math.max(15,x.a*.25)).sort((a,b)=>b.d-a.d)[0];
-  if(up)out.push(`${up.c} sale a ${f0(up.v)}, ${f0(up.d)} più del solito.`);
   const dn=d.filter(x=>x.c!=='Altro'&&x.a&&-x.d>Math.max(15,x.a*.25)).sort((a,b)=>a.d-b.d)[0];
-  if(dn)out.push(`Su ${dn.c} invece stai risparmiando ${f0(-dn.d)}.`);
-  const byDay={};s.items.forEach(i=>{if(i.a>0)byDay[i.d]=(byDay[i.d]||0)+i.a});
-  const bd=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
-  if(bd&&out.length<5)out.push(`Il giorno più costoso è stato ${WD[wday(bd[0])]} ${+bd[0].slice(8)}, con ${f0(bd[1])}.`);
-  const sub=s.items.filter(i=>i.c==='Abbonamenti'&&i.a>0);
-  if(sub.length>=2&&out.length<5)out.push(`Gli abbonamenti valgono ${f0(sum(sub))} (${[...new Set(sub.map(i=>i.t.split(/[*\s/]/)[0]))].slice(0,4).join(', ')}).`);
-  const bp=s.items.reduce((t,i)=>t+(i.bp||0),0);
-  if(bp>=10&&out.length<6)out.push(`${f0(bp)} li hai pagati con buoni pasto o benefit.`);
-  return out.slice(0,6);
+  if(up)out.push(['🔥','Dove stai spendendo molto',`${up.c}: ${f0(up.v)} contro i soliti ${f0(up.a)}, ${f0(up.d)} in più.`+(cur&&rem>=0?' È il punto dove è più facile rientrare.':!cur&&rem<0?' Parti da qui il mese prossimo.':'')]);
+  if(dn)out.push(['🌟','Su cosa stai andando alla grande',`${dn.c}: `+(dn.v<1?`ancora niente, di solito ${f0(dn.a)}.`:`${f0(dn.v)} contro i soliti ${f0(dn.a)}, ${f0(-dn.d)} in meno.`)+' Continua così.']);
+  return out;
 }
 
 /* ================= render ================= */
@@ -133,59 +115,89 @@ function render(){
   renderTracker(S);renderCats(S);renderSet();
 }
 function renderTracker(s){
-  const st=status(s);const c=$('#chip');c.className='chip '+st.tone;c.textContent=st.chip;
-  const rem=s.B-s.total;
-  $('#gL').textContent=!s.B?'Speso':rem>=0?(s.cur?'Ti restano':'Avanzati'):'Oltre il budget';
-  $('#gV').innerHTML=(!s.B?f0(s.total):f0(Math.abs(rem))).replace('€','<small>€</small>');
+  const tn=tone(s),rem=s.B-s.total,nm=mName(s.k);
+  const cum=cumOf(s.k).slice(0,s.cur?s.day:s.fut?0:s.days);
+  const pc=s.prev.map(cumOf);
+  const avgCum=pc.length?Array.from({length:s.days},(_,d)=>pc.reduce((t,c)=>t+c[Math.min(d,c.length-1)],0)/pc.length):[];
+  const avgTo=avgCum.length&&s.day>0?avgCum[s.day-1]:null,avgEnd=avgCum.length?avgCum[s.days-1]:null;
   const pd=$('#perDay');
-  if(!s.B){pd.querySelector('b').textContent='Nessun budget impostato';pd.querySelector('span').textContent='Tocca «Modifica budget» per sapere quanto puoi spendere';}
-  else if(s.cur&&rem>0){pd.querySelector('b').textContent=`${f2(rem/s.left)} al giorno`;pd.querySelector('span').textContent=`per restare nei ${f0(s.B)} · fino al ${s.days} ${mName(s.k)}`}
-  else if(s.cur){pd.querySelector('b').textContent=`Budget superato di ${f0(-rem)}`;pd.querySelector('span').textContent=`Mancano ${s.left} giorni: da qui conviene limitarsi all’essenziale`}
-  else if(s.fut){pd.querySelector('b').textContent=`Budget di ${f0(s.B)}`;pd.querySelector('span').textContent='Il mese non è ancora iniziato'}
-  else{pd.querySelector('b').textContent=`${f0(s.total)} su ${f0(s.B)}`;pd.querySelector('span').textContent=`Mese chiuso · ${pct(s.total/s.B)} del budget`}
-  drawGauge(s,st.tone);
+  let pb,ps;
+  if(!s.B){pb='Nessun budget impostato';ps='Tocca la freccia accanto a «Budget» per impostarlo'}
+  else if(s.fut){pb=`Budget di ${f0(s.B)}`;ps='Il mese non è ancora iniziato'}
+  else if(s.cur&&rem>0){pb=`Ti restano ${f0(rem)}`;ps=f2(rem/s.left)+' al giorno'+(tn==='warn'?` · sei ${f0(s.total-s.pace)} sopra il ritmo`:` fino al ${s.days} ${nm}`)}
+  else if(s.cur){pb=`Budget superato di ${f0(-rem)}`;ps=`Mancano ${s.left} giorni: da qui conviene limitarsi all’essenziale`}
+  else if(rem<0){pb=`Budget superato di ${f0(-rem)}`;ps=`Mese chiuso · ${pct(s.total/s.B)} del budget`}
+  else{pb=`Ti sono avanzati ${f0(rem)}`;ps=`Mese chiuso · ${pct(s.total/s.B)} del budget`}
+  pd.querySelector('b').textContent=pb;pd.querySelector('span').textContent=ps;
   // confronto
-  const d=s.avgTo?(s.totalTo-s.avgTo)/s.avgTo:null;
+  const dl=avgTo?(s.totalTo-avgTo)/avgTo:null;
   const pk=addM(s.k,-1),pt=months[pk]?.length?sum(months[pk]):null;
-  $('#stats').innerHTML=`<div><span>${s.cur?'Speso finora':'Speso'}</span><b>${f0(s.total)}</b></div><div><span>vs media</span><b class="${d==null?'':d>0?'up':'dn'}">${d==null?'—':(d>0?'↑ ':'↓ ')+pct(d)}</b></div><div><span>${esc(cap(mName(pk)))}</span><b>${pt==null?'—':f0(pt)}</b></div>`;
-  $('#cnote').textContent=s.avg==null?'Servono i mesi precedenti per la media: importa l’estratto conto Satispay.':s.cur?`A questo punto del mese di solito eri a ${f0(s.avgTo)}. La linea tratteggiata è la media mensile degli ultimi ${s.prev.length} mesi: ${f0(s.avg)}.`:`La linea tratteggiata è la media dei ${s.prev.length} mesi precedenti: ${f0(s.avg)}.`;
-  drawBars(s);
-  $('#insP').textContent=insights(s).join(' ');
+  $('#stats').innerHTML=`<div><span>${s.cur?'Speso finora':'Speso'}</span><b>${f0(s.total)}</b></div><div><span>vs media</span><b class="${dl==null?'':dl>0?'up':'dn'}">${dl==null?'—':(dl>0?'↑ ':'↓ ')+pct(dl)}</b></div><div><span>${esc(cap(mName(pk)))}</span><b>${pt==null?'—':f0(pt)}</b></div>`;
+  $('#cnote').textContent=!avgCum.length?'Servono i mesi precedenti per tracciare la media: importa l’estratto conto Satispay.':s.cur?`A questo punto del mese di solito eri a ${f0(avgTo)}: ora sei a ${f0(s.total)}. La media chiude a ${f0(avgEnd)}.`:s.fut?`La media dei mesi precedenti chiude a ${f0(avgEnd)}.`:`In media chiudi i mesi a ${f0(avgEnd)}. Questo mese hai chiuso a ${f0(s.total)}.`;
+  // consigli
+  let th='';
+  if(!s.items.length&&!s.fut)th=s.cur?'Ancora nessuna spesa questo mese.':`Nessuna spesa registrata a ${nm}.`;
+  else if(s.fut)th='Questo mese non è ancora iniziato: puoi già registrare spese previste.';
+  else if(!s.B)th='Imposta un budget per vedere come stai andando.';
+  else if(s.cur&&rem<0)th=`Hai superato il budget di ${f0(-rem)}.`;
+  else if(s.cur)th=avgTo==null?`Sei nel budget: hai ancora ${f0(rem)} a disposizione.`:s.totalTo<=avgTo?`Spendi meno del solito: a oggi sei ${f0(avgTo-s.totalTo)} sotto la tua media.`:`Spendi più del solito: a oggi sei ${f0(s.totalTo-avgTo)} sopra la tua media.`;
+  else th=rem>=0?`Mese chiuso nel budget, con ${f0(rem)} avanzati.`:`Mese chiuso ${f0(-rem)} oltre il budget.`;
+  $('#tipH').textContent=th;
+  $('#tipS').innerHTML=tips(s,tn).map(([e,ti,tx])=>`<div class="tsec"><div class="tt"><i aria-hidden="true">${e}</i>${esc(ti)}</div><p>${esc(tx)}</p></div>`).join('');
   const rec=[...s.items].sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0)).slice(0,6);
   $('#recent').innerHTML=rec.length?rec.map(rowHTML).join(''):`<div class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere una spesa o importare l’estratto conto.</div>`;
   $('#allB').hidden=s.items.length<=6;
+  M={s,tn,rem,cum,avgCum,avgTo,avgEnd};
+  paint();
+}
+/* gauge, numero e grafico: disegnati in funzione del progresso t (0..1) dell’animazione d’ingresso */
+let AT=1,raf=0,M=null;
+const clamp01=x=>Math.max(0,Math.min(1,x));
+function playAnim(){
+  cancelAnimationFrame(raf);
+  if(!M||matchMedia('(prefers-reduced-motion: reduce)').matches){AT=1;paint();return}
+  const t0=performance.now();AT=0;paint();
+  const step=n=>{AT=Math.min(1,(n-t0)/1800);paint();if(AT<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+function paint(){if(M)paintTracker(M,AT)}
+function paintTracker({s,tn,rem,cum,avgCum,avgTo,avgEnd},t){
+  const B=s.B,total=s.total,col=`var(--${tn})`;
+  const g=1-Math.pow(1-clamp01(t/.6),3),cr=clamp01((t-.55)/.25),sw=clamp01((t-.3)/.7),cc=sw<.5?2*sw*sw:1-Math.pow(-2*sw+2,2)/2;
+  // gauge a segmenti
+  const N=18,cx=180,cy=186,R1=100,R2=152,ins=3.5,gA=.03,stp=Math.PI/N;
+  const pt=(r,a)=>(cx+r*Math.cos(a)).toFixed(1)+' '+(cy-r*Math.sin(a)).toFixed(1);
+  const seg=(i,ro,ri,n)=>{const s0=Math.PI-i*stp-gA,s1=Math.PI-(i+1)*stp+gA,o=ro-n,r=ri+n;return'M'+pt(o,s0-n/o)+'L'+pt(o,s1+n/o)+'L'+pt(r,s1+n/r)+'L'+pt(r,s0-n/r)+'Z'};
+  const on=!B?0:rem<=0?N:total<=0?0:Math.max(1,Math.min(N-1,Math.round(total/B*N))),onA=Math.round(on*g);
+  let h='';
+  if(B&&rem<0){const lit=Math.max(1,Math.min(N,Math.round(-rem/B*N))),la=Math.round(lit*cr);
+    for(let i=0;i<N;i++){const d=seg(i,168,160,2);h+=i<la?`<path d="${d}" style="fill:var(--bad);stroke:var(--bad)" stroke-width="4" stroke-linejoin="round"/>`:`<path d="${d}" class="sg0" stroke-width="4" stroke-linejoin="round"/>`}}
+  for(let i=0;i<N;i++){const d=seg(i,R2,R1,ins);h+=i<onA?`<path d="${d}" style="fill:${col};stroke:${col}" stroke-width="7" stroke-linejoin="round"/>`:`<path d="${d}" class="sg0" stroke-width="7" stroke-linejoin="round"/>`}
+  $('#gauge').innerHTML=h;
+  const v=n0(total*g);
+  $('#gV').innerHTML=`${v}<small>€</small>`;
+  $('#gS').textContent=B?'su '+f0(B):'';
+  $('#gauge').setAttribute('aria-label',`Hai speso ${n0(total)} euro${B?' su '+f0(B):''}`);
+  $('#lgM').style.stroke=col;
+  // grafico cumulato
+  const W=318,pl=38,pr=10,ptp=12,pb=30,H=200,ph=H-ptp-pb,pw=W-pl-pr,days=s.days;
+  const mx=Math.max(B,total,avgEnd||0,1)*1.06;
+  const st=[50,100,250,500,1000,2000,2500,5000,10000,20000,50000].find(x=>Math.ceil(mx/x)<=5)||100000,ymax=Math.ceil(mx/st)*st;
+  const X=d=>pl+(days>1?(d-1)/(days-1):0)*pw,Y=y=>ptp+ph*(1-y/ymax);
+  let c='';
+  for(let y=0;y<=ymax;y+=st)c+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" style="stroke:var(--off)" stroke-width="1"/><text x="${pl-6}" y="${(Y(y)+4).toFixed(1)}" text-anchor="end">${n0(y)}</text>`;
+  [...new Set([1,8,15,22,days])].forEach(d=>{c+=`<text x="${X(d).toFixed(1)}" y="192" text-anchor="middle">${d}</text>`});
+  if(B)c+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(B).toFixed(1)}" y2="${Y(B).toFixed(1)}" style="stroke:var(--bad)" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>`;
+  const sweep=1+(days-1)*cc;
+  const upto=(arr,u)=>{const o=[],f=Math.floor(u);for(let i=0;i<Math.min(f,arr.length);i++)o.push([i+1,arr[i]]);if(f>=1&&f<arr.length&&u>f)o.push([u,arr[f-1]+(arr[f]-arr[f-1])*(u-f)]);return o};
+  const pth=ps=>ps.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+  const mp=upto(cum,Math.min(sweep,cum.length)),ap=upto(avgCum,sweep),line=pth(mp),lp=mp.length?mp[mp.length-1]:null;
+  if(lp)c+=`<path d="${line}L${X(lp[0]).toFixed(1)} ${Y(0).toFixed(1)}L${X(1).toFixed(1)} ${Y(0).toFixed(1)}Z" style="fill:${col}" fill-opacity=".14"/>`;
+  if(ap.length>1)c+=`<path d="${pth(ap)}" fill="none" style="stroke:var(--avg)" stroke-width="2" stroke-dasharray="5 5"/>`;
+  if(lp)c+=`<path d="${line}" fill="none" style="stroke:${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(lp[0]).toFixed(1)}" cy="${Y(lp[1]).toFixed(1)}" r="9" style="fill:${col}" fill-opacity=".25"/><circle cx="${X(lp[0]).toFixed(1)}" cy="${Y(lp[1]).toFixed(1)}" r="4.5" style="fill:${col}"/>`;
+  $('#chart').innerHTML=c;
 }
 function rowHTML(i){const[e,c]=catI(i.c);return`<button class="row" data-id="${esc(i.id)}"><span class="ico" style="background:${c}">${e}</span><span><span class="t" style="display:block">${esc(i.t||i.c)}</span><span class="s" style="display:block">${dShort(i.d)} · ${esc(i.c)}${i.n?' · '+esc(i.n):''}</span></span><span class="a num${i.a<0?' neg':''}">${i.a<0?'+'+f2(-i.a):f2(i.a)}${i.a<0?'<small>rimborso</small>':''}</span></button>`}
-
-function drawGauge(s,tone){
-  const N=21,cx=170,cy=172,r1=112,r2=150,svg=$('#gauge');
-  const fr=s.B?Math.max(0,Math.min(1,(s.B-s.total)/s.B)):0;
-  const on=Math.round(fr*N),col=tone==='bad'?'var(--bad)':tone==='warn'?'var(--warn)':'var(--ok)';
-  let g='';
-  for(let i=0;i<N;i++){const a=Math.PI-(i+.5)/N*Math.PI,c=Math.cos(a),sn=Math.sin(a);
-    g+=`<line x1="${(cx+r1*c).toFixed(1)}" y1="${(cy-r1*sn).toFixed(1)}" x2="${(cx+r2*c).toFixed(1)}" y2="${(cy-r2*sn).toFixed(1)}" stroke="${i<on?col:'#2c2c2e'}" stroke-width="15" stroke-linecap="round"/>`}
-  if(s.cur&&s.B){const ef=1-s.day/s.days,a=Math.PI-ef*Math.PI;g+=`<circle cx="${(cx+164*Math.cos(a)).toFixed(1)}" cy="${(cy-164*Math.sin(a)).toFixed(1)}" r="4.5" fill="var(--lime)"/>`}
-  svg.innerHTML=g;
-}
-function drawBars(s){
-  const svg=$('#bars'),W=svg.clientWidth||340,H=150;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const ks=[...s.prev,s.k],vals=ks.map(k=>k===s.k?s.total:sum(months[k]));
-  const proj=s.cur&&s.day>=5&&s.total>0?s.total/s.day*s.days:null;
-  const max=Math.max(...vals,proj||0,s.avg||0,1)*1.12,top=18,bot=22,h=H-top-bot;
-  const bw=Math.min(34,W/ks.length*.45),step=W/ks.length;
-  const y=v=>top+h*(1-v/max);let g='';
-  const tops=[];
-  ks.forEach((k,i)=>{const x=step*i+step/2,v=Math.max(0,vals[i]),last=k===s.k;
-    if(last&&proj)g+=`<rect x="${x-bw/2}" y="${y(proj)}" width="${bw}" height="${top+h-y(proj)}" rx="8" fill="none" stroke="var(--lime)" stroke-opacity=".5" stroke-dasharray="4 4"/>`;
-    g+=`<rect x="${x-bw/2}" y="${y(v)}" width="${bw}" height="${Math.max(2,top+h-y(v))}" rx="8" fill="${last?'var(--lime)':'#48484a'}"/>`;
-    g+=`<text x="${x}" y="${H-5}" text-anchor="middle"${last?' style="fill:#fff;font-weight:600"':''}>${MS[+k.slice(5)-1]}</text>`;
-    g+=`<text x="${x}" y="${y(v)-6}" text-anchor="middle" style="font-size:11px${last?';fill:#fff':''}">${n0(v)}</text>`;
-    tops.push([x,y(v)]);
-  });
-  if(s.avg){const ya=y(s.avg);g=`<line x1="0" x2="${W}" y1="${ya}" y2="${ya}" stroke="var(--lime)" stroke-opacity=".7" stroke-dasharray="3 5"/>`+g}
-  svg.innerHTML=g;
-}
-const barsRO=new ResizeObserver(()=>{if(S&&unlocked)drawBars(S)});barsRO.observe($('#bars'));
 
 function renderCats(s){
   const pos=s.items.filter(i=>i.a>0);
@@ -227,10 +239,10 @@ function renderSet(){
 }
 
 /* ================= navigazione ================= */
-function setTab(t){tab=t;['tracker','cats','set'].forEach(x=>$('#tab-'+x).hidden=x!==t);$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));scrollTo(0,0);if(t==='tracker'&&S)drawBars(S)}
+function setTab(t){tab=t;['tracker','cats','set'].forEach(x=>$('#tab-'+x).hidden=x!==t);$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));scrollTo(0,0);if(t==='tracker'&&S)playAnim()}
 $$('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-$$('.mprev').forEach(b=>b.onclick=()=>{view=addM(view,-1);render()});
-$$('.mnext').forEach(b=>b.onclick=()=>{if(view<curM()){view=addM(view,1);render()}});
+$$('.mprev').forEach(b=>b.onclick=()=>{view=addM(view,-1);render();playAnim()});
+$$('.mnext').forEach(b=>b.onclick=()=>{if(view<curM()){view=addM(view,1);render();playAnim()}});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 const open=id=>{const d=$(id);if(!d.open)d.showModal()};
@@ -496,6 +508,9 @@ $('#iGo').onclick=()=>{const ok=IMP?.ok;if(!ok?.length)return;$('#iGo').disabled
   toast(`${ok.length} spese importate`,'Annulla',()=>{const ks=new Set();for(const k in months){const n=months[k].length;months[k]=months[k].filter(i=>!ids.has(i.id));if(months[k].length!==n)ks.add(k)}ks.forEach(saveMonth);render()})};
 
 /* ================= impostazioni ================= */
+function applyTheme(){const th=localStorage.getItem('theme')||'auto',lt=th==='light'||(th==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=lt?'light':'dark';document.querySelector('meta[name=theme-color]').content=lt?'#f8f8fa':'#000000';$('#sTheme').value=th}
+$('#sTheme').onchange=()=>{try{localStorage.setItem('theme',$('#sTheme').value)}catch(e){}applyTheme()};
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyTheme);applyTheme();
 $('#sLock').onchange=()=>{settings={...settings,lockMin:+$('#sLock').value};saveSettings();bump()};
 $('#sExpB').onclick=()=>{
   const all=Object.values(months).flat().sort((a,b)=>a.d.localeCompare(b.d));
@@ -571,7 +586,7 @@ async function faceUnlock(auto){
   catch(e){if(!auto)$('#lkM').textContent='Face ID non riuscito: usa il PIN.'}
 }
 $('#lkFaceGo').onclick=()=>faceUnlock(false);
-function unlock(){unlocked=true;L.el.hidden=true;$('#app').hidden=false;render();bump()}
+function unlock(){unlocked=true;L.el.hidden=true;$('#app').hidden=false;render();playAnim();bump()}
 function lock(){unlocked=false;$('#app').hidden=true;$$('dialog[open]').forEach(d=>d.close());L.el.hidden=false;L.fails=0;
   lockUI('Spese',passkeyId()?'Usa Face ID o inserisci il PIN':'Inserisci il PIN','unlock');if(passkeyId())faceUnlock(true)}
 let hidAt=0,idleT=0;
