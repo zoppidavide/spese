@@ -38,7 +38,7 @@ const CAT={
   'Shopping':['🛍️','#e8f08f'],'Salute':['🩺','#f6b9c4'],'Svago':['🎬','#b9bff6'],'Viaggi':['✈️','#9fe3c4'],
   'Sport':['🏋️','#a8e0f0'],'Regali':['🎁','#f7c4e2'],'Persone':['👥','#d4d4d8'],'Donazioni':['🤝','#f0d9a0'],'Altro':['🏷️','#c7ccd1']};
 const PAL=['#9fe8ec','#f2e49b','#a9c8ff','#f6bfa6','#c4b5f6','#cdf29a','#f5b8d0','#9fe3c4'];
-const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+const hash=s=>[...String(s??'')].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 const catI=c=>CAT[c]||['🏷️',PAL[hash(c)%PAL.length]];
 const RULES=[
  ['Abbonamenti',/netflix|spotify|disney|dazn|prime video|apple\.com|icloud|youtube|now tv|\bsky\b|openai|chatgpt|anthropic|claude|adobe|figma|notion|audible|satispay (metal|plus)/],
@@ -65,6 +65,8 @@ function catList(){const set=new Set(Object.keys(CAT));Object.values(months).for
 /* ================= stato e salvataggio ================= */
 let fbApp=null,auth=null,fs=null,uid=null,unsubs=[],settings=null,months={},ready=false,unlocked=false,view=curM(),tab='tracker',S=null;
 const fail=e=>{console.error(e);toast(e&&e.code==='permission-denied'?'Accesso negato: controlla le regole di Firestore.':'Salvataggio non riuscito. Riprova.')};
+/* una spesa incompleta (categoria, importo o data mancanti) non deve mai bloccare la schermata */
+const fixItem=x=>({...x,c:x.c||'Altro',a:Number.isFinite(+x.a)?+x.a:0,d:String(x.d||''),t:x.t==null?'':String(x.t)});
 function saveMonth(k){const it=months[k],ref=doc(fs,'users',uid,'months',k);(it&&it.length?setDoc(ref,{items:it}):deleteDoc(ref)).catch(fail)}
 function saveSettings(){setDoc(doc(fs,'users',uid,'meta','settings'),JSON.parse(JSON.stringify(settings))).catch(fail)}
 function addItems(list){const ks=new Set();for(const it of list){const k=it.d.slice(0,7);(months[k]=months[k]||[]).push(it);ks.add(k)}ks.forEach(saveMonth);render()}
@@ -135,6 +137,7 @@ function renderTracker(s){
   const pk=addM(s.k,-1),pt=months[pk]?.length?sum(months[pk]):null;
   $('#stats').innerHTML=`<div><span>${s.cur?'Speso finora':'Speso'}</span><b>${f0(s.total)}</b></div><div><span>vs media</span><b class="${dl==null?'':dl>0?'up':'dn'}">${dl==null?'—':(dl>0?'↑ ':'↓ ')+pct(dl)}</b></div><div><span>${esc(cap(mName(pk)))}</span><b>${pt==null?'—':f0(pt)}</b></div>`;
   $('#cnote').textContent=!avgCum.length?'Servono i mesi precedenti per tracciare la media: importa l’estratto conto Satispay.':s.cur?`A questo punto del mese di solito eri a ${f0(avgTo)}: ora sei a ${f0(s.total)}. La media chiude a ${f0(avgEnd)}.`:s.fut?`La media dei mesi precedenti chiude a ${f0(avgEnd)}.`:`In media chiudi i mesi a ${f0(avgEnd)}. Questo mese hai chiuso a ${f0(s.total)}.`;
+  try{
   // consigli: carosello di card (una per sezione)
   const tp=tips(s,tn),car=$('#car'),cd=$('#cdots');
   car.hidden=!tp.length;car.classList.toggle('one',tp.length<2);
@@ -144,6 +147,7 @@ function renderTracker(s){
   const rec=[...s.items].sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0)).slice(0,6);
   $('#recent').innerHTML=rec.length?rec.map(rowHTML).join(''):`<div class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere una spesa o importare l’estratto conto.</div>`;
   $('#allB').hidden=s.items.length<=6;
+  }catch(e){console.error(e)}
   M={s,tn,rem,cum,avgCum,avgTo,avgEnd};
   paint();
 }
@@ -291,7 +295,7 @@ $('#aDesc').oninput=()=>{if(catTouched)return;catPicked=guess($('#aDesc').value,
 $('#fAdd').onsubmit=e=>{e.preventDefault();
   const a=num($('#aAmt').value),d=$('#aDate').value;
   if(!isFinite(a)||a===0){toast('Scrivi un importo valido');return}
-  const it={...(edit||{}),id:edit?.id||uidGen(),d,a:Math.round(a*100)/100,t:$('#aDesc').value.trim(),c:catPicked,s:edit?.s||'m',ts:edit?.ts||Date.now()};
+  const it={...(edit||{}),id:edit?.id||uidGen(),d,a:Math.round(a*100)/100,t:$('#aDesc').value.trim(),c:catPicked||'Altro',s:edit?.s||'m',ts:edit?.ts||Date.now()};
   if((edit&&edit.c!==catPicked)||(!edit&&catTouched))it.u=1;
   const bulk=edit&&edit.c!==catPicked&&!$('#aAllW').hidden&&$('#aAll').checked?allSame(edit):[];
   if(edit)removeItem(edit.id);
@@ -631,7 +635,7 @@ function start(u){
     else lock();
   };
   unsubs.push(onSnapshot(doc(fs,'users',uid,'meta','settings'),{includeMetadataChanges:true},snap=>{gotS=true;if(!snap.metadata.fromCache)serverS=true;if(snap.exists())settings={...snap.data()};go();render()},err));
-  unsubs.push(onSnapshot(collection(fs,'users',uid,'months'),snap=>{const nm={};snap.docs.forEach(d=>{const it=d.data().items;nm[d.id]=Array.isArray(it)?it.map(x=>({...x})):[]});months=nm;gotM=true;go();render()},err));
+  unsubs.push(onSnapshot(collection(fs,'users',uid,'months'),snap=>{const nm={};snap.docs.forEach(d=>{const it=d.data().items;nm[d.id]=Array.isArray(it)?it.map(fixItem):[]});months=nm;gotM=true;go();render()},err));
 }
 if(!firebaseConfig||!firebaseConfig.apiKey||/INSERISCI/.test(firebaseConfig.apiKey)){
   lockUI('Spese','Manca la configurazione di Firebase: compila firebase-config.js (vedi README).','none');

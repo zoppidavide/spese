@@ -1,6 +1,6 @@
 // Service worker: l'app si apre anche offline.
 // Quando cambi un file dell'app, aumenta VERSION per forzare l'aggiornamento.
-const VERSION = 'spese-v5';
+const VERSION = 'spese-v6';
 const SHELL = [
   './',
   './index.html',
