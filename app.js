@@ -122,28 +122,25 @@ function renderTracker(s){
   const avgTo=avgCum.length&&s.day>0?avgCum[s.day-1]:null,avgEnd=avgCum.length?avgCum[s.days-1]:null;
   const pd=$('#perDay');
   let pb,ps;
+  let ph='',pcl='ok';
   if(!s.B){pb='Nessun budget impostato';ps='Tocca la freccia accanto a «Budget» per impostarlo'}
   else if(s.fut){pb=`Budget di ${f0(s.B)}`;ps='Il mese non è ancora iniziato'}
-  else if(s.cur&&rem>0){pb=`Ti restano ${f0(rem)}`;ps=f2(rem/s.left)+' al giorno'+(tn==='warn'?` · sei ${f0(s.total-s.pace)} sopra il ritmo`:` fino al ${s.days} ${nm}`)}
-  else if(s.cur){pb=`Budget superato di ${f0(-rem)}`;ps=`Mancano ${s.left} giorni: da qui conviene limitarsi all’essenziale`}
-  else if(rem<0){pb=`Budget superato di ${f0(-rem)}`;ps=`Mese chiuso · ${pct(s.total/s.B)} del budget`}
-  else{pb=`Ti sono avanzati ${f0(rem)}`;ps=`Mese chiuso · ${pct(s.total/s.B)} del budget`}
-  pd.querySelector('b').textContent=pb;pd.querySelector('span').textContent=ps;
+  else if(s.cur&&rem>0){ph=tn==='warn'?'Oltre il ritmo':'In linea';pcl=tn;pb=(tn==='warn'?': ':' con il budget: ')+`ti rimangono ${f0(rem)}`;ps=f2(rem/s.left)+' al giorno'+(tn==='warn'?` · sei ${f0(s.total-s.pace)} sopra il ritmo`:` fino al ${s.days} ${nm}`)}
+  else if(s.cur){ph='Budget superato';pcl='bad';pb=` di ${f0(-rem)}`;ps=`Mancano ${s.left} giorni: da qui conviene limitarsi all’essenziale`}
+  else if(rem<0){ph='Budget superato';pcl='bad';pb=` di ${f0(-rem)}`;ps=`Mese chiuso · ${pct(s.total/s.B)} del budget`}
+  else{ph='In linea';pcl='ok';pb=` con il budget: ti sono avanzati ${f0(rem)}`;ps=`Mese chiuso · ${pct(s.total/s.B)} del budget`}
+  pd.querySelector('b').innerHTML=(ph?`<em class="${pcl}">${esc(ph)}</em>`:'')+esc(pb);pd.querySelector('span').textContent=ps;
   // confronto
   const dl=avgTo?(s.totalTo-avgTo)/avgTo:null;
   const pk=addM(s.k,-1),pt=months[pk]?.length?sum(months[pk]):null;
   $('#stats').innerHTML=`<div><span>${s.cur?'Speso finora':'Speso'}</span><b>${f0(s.total)}</b></div><div><span>vs media</span><b class="${dl==null?'':dl>0?'up':'dn'}">${dl==null?'—':(dl>0?'↑ ':'↓ ')+pct(dl)}</b></div><div><span>${esc(cap(mName(pk)))}</span><b>${pt==null?'—':f0(pt)}</b></div>`;
   $('#cnote').textContent=!avgCum.length?'Servono i mesi precedenti per tracciare la media: importa l’estratto conto Satispay.':s.cur?`A questo punto del mese di solito eri a ${f0(avgTo)}: ora sei a ${f0(s.total)}. La media chiude a ${f0(avgEnd)}.`:s.fut?`La media dei mesi precedenti chiude a ${f0(avgEnd)}.`:`In media chiudi i mesi a ${f0(avgEnd)}. Questo mese hai chiuso a ${f0(s.total)}.`;
-  // consigli
-  let th='';
-  if(!s.items.length&&!s.fut)th=s.cur?'Ancora nessuna spesa questo mese.':`Nessuna spesa registrata a ${nm}.`;
-  else if(s.fut)th='Questo mese non è ancora iniziato: puoi già registrare spese previste.';
-  else if(!s.B)th='Imposta un budget per vedere come stai andando.';
-  else if(s.cur&&rem<0)th=`Hai superato il budget di ${f0(-rem)}.`;
-  else if(s.cur)th=avgTo==null?`Sei nel budget: hai ancora ${f0(rem)} a disposizione.`:s.totalTo<=avgTo?`Spendi meno del solito: a oggi sei ${f0(avgTo-s.totalTo)} sotto la tua media.`:`Spendi più del solito: a oggi sei ${f0(s.totalTo-avgTo)} sopra la tua media.`;
-  else th=rem>=0?`Mese chiuso nel budget, con ${f0(rem)} avanzati.`:`Mese chiuso ${f0(-rem)} oltre il budget.`;
-  $('#tipH').textContent=th;
-  $('#tipS').innerHTML=tips(s,tn).map(([e,ti,tx])=>`<div class="tsec"><div class="tt"><i aria-hidden="true">${e}</i>${esc(ti)}</div><p>${esc(tx)}</p></div>`).join('');
+  // consigli: carosello di card (una per sezione)
+  const tp=tips(s,tn),car=$('#car'),cd=$('#cdots');
+  car.hidden=!tp.length;car.classList.toggle('one',tp.length<2);
+  car.innerHTML=tp.map(([e,ti,tx])=>`<div class="card tip"><div class="tt"><i aria-hidden="true">${e}</i>${esc(ti)}</div><p>${esc(tx)}</p></div>`).join('');
+  car.scrollLeft=0;
+  cd.innerHTML=tp.length>1?tp.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join(''):'';
   const rec=[...s.items].sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0)).slice(0,6);
   $('#recent').innerHTML=rec.length?rec.map(rowHTML).join(''):`<div class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere una spesa o importare l’estratto conto.</div>`;
   $('#allB').hidden=s.items.length<=6;
@@ -241,6 +238,18 @@ function renderSet(){
 /* ================= navigazione ================= */
 function setTab(t){tab=t;['tracker','cats','set'].forEach(x=>$('#tab-'+x).hidden=x!==t);$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));scrollTo(0,0);if(t==='tracker'&&S)playAnim()}
 $$('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+/* carosello: puntini seguono lo scroll */
+$('#car').addEventListener('scroll',()=>{const c=$('#car'),n=c.children.length;if(n<2)return;const k=Math.round(c.scrollLeft/Math.max(1,c.scrollWidth-c.clientWidth)*(n-1));[...$('#cdots').children].forEach((d,x)=>d.classList.toggle('on',x===k))},{passive:true});
+/* blocco zoom (iOS ignora user-scalable) */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+/* pull-to-refresh sulla Home */
+(()=>{const p=$('#ptr');let y0=null,x0=0,pull=0,busy=false;
+  const set=(v,sp)=>{p.style.transition=sp?'transform .28s,opacity .2s':'none';p.style.transform=`translateY(${v-60}px)`;p.style.opacity=Math.min(1,v/48)};
+  document.addEventListener('touchstart',e=>{if(busy||tab!=='tracker'||!unlocked||window.scrollY>0||e.touches.length!==1||e.target.closest('dialog,#car')){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;pull=0},{passive:true});
+  document.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;if(dy<=0||Math.abs(dx)>dy){if(pull===0)y0=null;return}pull=Math.min(110,dy*.5);set(pull,false)},{passive:true});
+  document.addEventListener('touchend',()=>{if(y0==null)return;y0=null;
+    if(pull>=48){busy=true;p.classList.add('sp');set(56,true);setTimeout(()=>{render();playAnim();p.classList.remove('sp');set(0,true);busy=false},900)}else set(0,true);pull=0},{passive:true});
+})();
 $$('.mprev').forEach(b=>b.onclick=()=>{view=addM(view,-1);render();playAnim()});
 $$('.mnext').forEach(b=>b.onclick=()=>{if(view<curM()){view=addM(view,1);render();playAnim()}});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});

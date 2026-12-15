@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Spese</title>
 <meta name="theme-color" content="#000000">
 <script>try{var th=localStorage.getItem("theme")||"auto",lt=th==="light"||(th==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.dataset.theme=lt?"light":"dark";document.querySelector("meta[name=theme-color]").content=lt?"#f8f8fa":"#000000"}catch(e){}</script>
@@ -14,17 +14,17 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#000;--c1:#1c1c1e;--c2:#2c2c2e;--c3:#3a3a3c;--ink:#fff;--mu:#8e8e93;--ln:#38383a;--lime:#e6f48f;--lime2:#d4ea5c;--ok:#7ee08a;--warn:#f5c451;--bad:#ff6b5e;--okTx:#7ee08a;--badTx:#ff6b5e;--acc:#e6f48f;--sub:#d1d1d6;--body:#e5e5ea;--off:#2c2c2e;--avg:#aeaeb2;--tabbg:rgba(36,36,38,.72);--tabon:rgba(120,120,128,.36);--tabonink:#e6f48f;--tabink:#d1d1d6;--tabbd:rgba(255,255,255,.10);--fabbg:rgba(36,36,38,.72);--fabink:#e6f48f;--shadow:#00000088;--toastbg:#f2f2f7;--toastink:#111;--toastbtn:#111;--scrim:#000a;--r:22px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
-:root[data-theme=light]{color-scheme:light;--bg:#f8f8fa;--c1:#fff;--c2:#efeff2;--c3:#dddde2;--ink:#000;--mu:#6c6c70;--ln:#e5e5ea;--ok:#34c759;--warn:#f5b301;--bad:#ff3b30;--okTx:#1f8a3b;--badTx:#d92d20;--acc:#4d5c00;--sub:#3a3a3c;--body:#1c1c1e;--off:#dddde2;--avg:#8e8e93;--tabbg:rgba(255,255,255,.62);--tabon:rgba(120,120,128,.18);--tabonink:#1c1c1e;--tabink:#48484a;--tabbd:rgba(255,255,255,.8);--fabbg:#e6f48f;--fabink:#1c1c1e;--shadow:#0000001f;--toastbg:#1c1c1e;--toastink:#fff;--toastbtn:#3a3a3c;--scrim:#0006}
+:root{color-scheme:dark;--bg:#000;--c1:#1c1c1e;--c2:#2c2c2e;--c3:#3a3a3c;--ink:#fff;--mu:#8e8e93;--ln:#38383a;--lime:#e6f48f;--lime2:#d4ea5c;--ok:#7ee08a;--warn:#f5c451;--bad:#ff6b5e;--okTx:#7ee08a;--badTx:#ff6b5e;--warnTx:#f5c451;--acc:#e6f48f;--sub:#d1d1d6;--body:#e5e5ea;--off:#2c2c2e;--avg:#aeaeb2;--tabbg:rgba(36,36,38,.72);--tabon:rgba(120,120,128,.36);--tabonink:#e6f48f;--tabink:#d1d1d6;--tabbd:rgba(255,255,255,.10);--fabbg:rgba(36,36,38,.72);--fabink:#e6f48f;--shadow:#00000088;--toastbg:#f2f2f7;--toastink:#111;--toastbtn:#111;--scrim:#000a;--r:22px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light;--bg:#f8f8fa;--c1:#fff;--c2:#efeff2;--c3:#dddde2;--ink:#000;--mu:#6c6c70;--ln:#e5e5ea;--ok:#34c759;--warn:#f5b301;--bad:#ff3b30;--okTx:#1f8a3b;--badTx:#d92d20;--warnTx:#a86f00;--acc:#4d5c00;--sub:#3a3a3c;--body:#1c1c1e;--off:#dddde2;--avg:#8e8e93;--tabbg:rgba(255,255,255,.62);--tabon:rgba(120,120,128,.18);--tabonink:#1c1c1e;--tabink:#48484a;--tabbd:rgba(255,255,255,.8);--fabbg:#e6f48f;--fabink:#1c1c1e;--shadow:#0000001f;--toastbg:#1c1c1e;--toastink:#fff;--toastbtn:#3a3a3c;--scrim:#0006}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;touch-action:pan-x pan-y;overscroll-behavior-y:none}
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.05}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;min-height:44px}
 input,select{width:100%;min-height:48px;font-size:17px;background:var(--c2);border:1.5px solid transparent;border-radius:14px;padding:10px 14px;outline:none}
-input:focus,select:focus{border-color:var(--lime)}
-:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+input:focus,select:focus{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 label{display:block;font-size:14px;color:var(--mu);margin:0 0 6px}
 .num{font-variant-numeric:tabular-nums}
 .mu{color:var(--mu)}
@@ -111,7 +111,11 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
 .gin .s{font-size:15px;color:var(--mu);font-weight:500}
 .sg0{fill:var(--off);stroke:var(--off)}
 .pill{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--c1);border-radius:20px;padding:12px 18px;margin:14px auto 0;max-width:380px;text-align:center}
-.pill b{display:block;font-size:17px}
+#ptr{position:fixed;left:50%;top:calc(var(--st) + 8px);width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--c1);color:var(--ink);box-shadow:0 2px 10px var(--shadow);display:grid;place-items:center;z-index:40;opacity:0;pointer-events:none;transform:translateY(-60px)}
+#ptr.sp svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pill b{display:block;font-size:16px;letter-spacing:-.01em;text-wrap:balance}
+.pill b em{font-style:normal}.pill b em.ok{color:var(--okTx)}.pill b em.warn{color:var(--warnTx)}.pill b em.bad{color:var(--badTx)}
 .pill span{display:block;font-size:14px;color:var(--mu)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:start}
 .stats div{padding:0 12px;border-left:1px solid var(--ln)}
@@ -125,10 +129,16 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .cnote{font-size:14px;line-height:1.45;color:var(--mu);margin:10px 0 0}
 .tip h3{font-size:17px;font-weight:600;line-height:1.35;letter-spacing:0;margin:0}
-.tsec{margin-top:16px}
-.tsec .tt{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
-.tsec .tt i{font-style:normal;font-size:18px;line-height:1}
-.tsec p{margin:4px 0 0 26px;font-size:16px;line-height:1.45;color:var(--body)}
+.car{margin-top:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;display:flex;gap:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:22px}
+.car::-webkit-scrollbar{display:none}
+.car .card{flex:0 0 min(330px,calc(100% - 24px));scroll-snap-align:start;margin:0}
+.car.one .card{flex-basis:100%}
+.cdots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.cdots i{width:6px;height:6px;border-radius:3px;background:var(--mu);transition:width .2s,background .2s}
+.cdots i.on{width:18px;background:var(--ink)}
+.tip .tt{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
+.tip .tt i{font-style:normal;font-size:18px;line-height:1}
+.tip p{margin:4px 0 0 26px;font-size:16px;line-height:1.45;color:var(--body)}
 .list{padding:4px 0}
 .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;width:100%;text-align:start;min-height:64px}
 .row+.row{border-top:1px solid var(--ln)}
@@ -158,7 +168,8 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
     <p class="cnote" id="cnote"></p>
   </div>
 
-  <div class="card tip" style="margin-top:14px"><h3 id="tipH"></h3><div id="tipS"></div></div>
+  <div class="car" id="car" hidden></div>
+  <div class="cdots" id="cdots" aria-hidden="true"></div>
 
   <h2 class="sh">Ultime spese <button id="allB">Vedi tutte</button></h2>
   <div class="card list" id="recent"></div>
@@ -178,9 +189,10 @@ main{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 18px calc(120p
 .rin b{font-size:clamp(32px,10vw,40px);letter-spacing:-.03em;display:block}
 .rin small{font-size:14px;font-weight:600}
 </style>
-  <div class="ctop"><div class="mbox"><button class="mprev" aria-label="Mese precedente">‹</button><b class="mlbl"></b><button class="mnext" aria-label="Mese successivo">›</button></div></div>
+  <header class="th"><h1>Categorie</h1></header>
+  <div class="ctop" style="margin-top:18px"><div class="mbox"><button class="mprev" aria-label="Mese precedente">‹</button><b class="mlbl"></b><button class="mnext" aria-label="Mese successivo">›</button></div></div>
   <div class="rw"><svg id="ring" viewBox="0 0 320 320" aria-hidden="true"></svg><div class="rin"><span>Totale speso</span><b class="num" id="rTot">—</b><small id="rCmp"></small></div></div>
-  <h2 class="sh">Categorie</h2>
+  <h2 class="sh">Per categoria</h2>
   <div class="card list" id="catList"></div>
 </section>
 
@@ -247,7 +259,8 @@ dialog::backdrop{background:var(--scrim)}
 .ccs{display:flex;flex-wrap:wrap;gap:8px}
 .ccs button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 6px;border-radius:20px;background:var(--c2);font-size:15px;font-weight:500}
 .ccs button i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:16px;color:#111}
-.ccs button.on{background:var(--lime);color:#111}
+.ccs button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.ccs button.on::after{content:"✓";font-size:15px;margin-left:2px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .act{display:flex;gap:10px}
 .act .btn{flex:1}
@@ -342,6 +355,7 @@ dialog::backdrop{background:var(--scrim)}
 
 <dialog id="dOk"><div class="sg"><div class="grab"></div><h2 id="okT"></h2><p id="okP" class="mu" style="margin:0"></p><div class="act"><button type="button" class="btn2" data-close style="flex:1">Annulla</button><button class="btn" id="okGo" style="background:var(--bad);color:#fff"></button></div></div></dialog>
 
+<div id="ptr" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 <div id="toast" hidden role="status"><span id="tMsg"></span><button id="tAct" hidden></button></div>
 
 <script type="module" src="app.js"></script>
